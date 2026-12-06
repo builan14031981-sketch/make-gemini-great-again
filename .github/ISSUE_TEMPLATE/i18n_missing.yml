@@ -1,0 +1,39 @@
+name: 漏翻词条补充 / Missing Translation
+description: 报告界面中尚未汉化或译文不准确的英文词条
+title: "[i18n] "
+labels:
+  - i18n
+body:
+  - type: markdown
+    attributes:
+      value: |
+        发现漏翻词条？填写以下信息即可，也欢迎直接按 [CONTRIBUTING.md](https://github.com/builan14031981-sketch/make-gemini-great-again/blob/main/CONTRIBUTING.md) 提交 PR！
+  - type: textarea
+    id: original_text
+    attributes:
+      label: 英文原文
+      description: 请尽量填写界面上显示的完整英文原文（区分大小写）
+      placeholder: "例如：Enable Remote Control"
+    validations:
+      required: true
+  - type: input
+    id: ui_location
+    attributes:
+      label: 所在界面位置
+      placeholder: "例如：右上角设置面板 → General → Remote"
+    validations:
+      required: true
+  - type: input
+    id: suggested_zh
+    attributes:
+      label: 建议简体中文译文（可选）
+      placeholder: "例如：启用远程控制"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 界面截图（可选）
+      description: 粘贴包含该词条上下文的截图，便于结合语境准确翻译
+    validations:
+      required: false

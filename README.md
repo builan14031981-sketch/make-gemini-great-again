@@ -4,11 +4,11 @@
 >
 > 面向 Windows 版 **Google Antigravity 桌面端**的模块化全量简体中文汉化、外观工作室与效率增强套件。
 
+[![CI](https://github.com/builan14031981-sketch/make-gemini-great-again/actions/workflows/ci.yml/badge.svg)](https://github.com/builan14031981-sketch/make-gemini-great-again/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/builan14031981-sketch/make-gemini-great-again?style=flat-square&color=2563EB)](https://github.com/builan14031981-sketch/make-gemini-great-again/releases)
 [![Antigravity](https://img.shields.io/badge/Antigravity-v2.38.0-4285F4?style=flat-square&logo=google&logoColor=white)](https://github.com/builan14031981-sketch/make-gemini-great-again)
-[![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)](https://github.com/builan14031981-sketch/make-gemini-great-again)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](./LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-495%2F495%20Passing-16A34A?style=flat-square)](./tools/verify/appearance_review_repro.js)
-[![Architecture](https://img.shields.io/badge/Architecture-6%20Modular%20Patches-8B5CF6?style=flat-square)](./src/modules)
+[![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)](https://github.com/builan14031981-sketch/make-gemini-great-again)
 
 ---
 
@@ -30,11 +30,9 @@
       <br />
       <sub>模型选择器、编排器、用量明细、极速模式与「隐藏雪花」原生协同</sub>
       <br /><br />
-      <img src="assets/default-wallpaper.jpg" alt="内置默认动漫壁纸" width="520" />
+      <img src="assets/default-wallpaper.jpg" alt="仓库内置默认展示壁纸" width="440" />
       <br />
-      <b>仓库内置默认展示壁纸</b>
-      <br />
-      <sub>原图已随仓库打包在 <a href="./assets/default-wallpaper.jpg"><code>assets/default-wallpaper.jpg</code></a>，可在外观工作室一键导入使用</sub>
+      <sub>内置默认壁纸 <a href="./assets/default-wallpaper.jpg"><code>assets/default-wallpaper.jpg</code></a>（可在外观工作室一键导入）</sub>
     </td>
   </tr>
 </table>
@@ -65,7 +63,8 @@
 
 ### 环境要求
 - Windows 10 / 11
-- Node.js 18+
+- **Node.js 18+**（用于 `node patch.js` 离线补丁、预演与还原）
+- **Node.js 22+**（仅在运行 `node tools/live_inject.js` 实时热注入时需要，依赖原生内置 `WebSocket`）
 - 已安装 Google Antigravity 桌面客户端（适配至 `v2.38.0`）
 
 ### 安装依赖
@@ -80,19 +79,44 @@ npm install
 
 ```powershell
 # 1. 预演检查（仅校验目标 app.asar 与补丁兼容性，不修改任何磁盘文件）
-node patch.js --dry-run
+npm run patch:dry
 
 # 2. 执行离线封包补丁（自动为原版 app.asar 创建无损备份）
-node patch.js
+npm run patch
 
-# 3. 运行时热注入（已开启远程调试端口时免重启即时生效）
+# 3. 运行时热注入（已开启远程调试端口时免重启即时生效，需 Node.js 22+）
 node tools/live_inject.js
 
 # 4. 随时一键还原官方原版 app.asar
-node patch.js --restore
+npm run restore
 ```
 
-> 修改 `src/modules/` 源码后，运行 `node tools/build_live_patch.js` 重新拼接构建 `live_patch.js`，再执行离线封包或热注入。
+> 修改 `src/modules/` 源码后，运行 `npm run build` 重新拼接构建 `live_patch.js`，再执行离线封包或热注入。
+
+---
+
+## 安装后怎么用 / Post-Install Usage
+
+完成 `npm run patch` 并重启 Antigravity 客户端后，界面会自动切为简体中文，核心入口位置如下：
+
+- **打开「外观工作室」**：点击主窗口**右侧边缘的悬浮药丸按钮**即可展开面板；支持多壁纸画廊导入/切换、透明度与模糊度微调，按 `Esc` 或点击面板右上角 `✕` 可随时收起，点击「恢复原生」可一键清零所有样式且保留已上传的壁纸画廊。
+- **使用「侧栏批量管理」**：在左侧会话列表栏顶部开启多选模式，或直接**右键点击会话条目**唤出批量操作菜单，支持框选/多选后一键批量归档或删除。
+- **自定义客户端安装路径（`MGGA_RES_DIR`）**：如果你的 Antigravity 安装在非默认目录，执行补丁前在 PowerShell 指定 `resources` 目录即可：
+  ```powershell
+  $env:MGGA_RES_DIR = "D:\CustomPath\Antigravity\resources"
+  npm run patch
+  ```
+
+---
+
+## 版本兼容性 / Version Compatibility
+
+| Antigravity 版本 | 状态 | 说明 |
+| :--- | :---: | :--- |
+| **v2.38.0** | ✅ 完全适配 | 同步新增词条、适配 `body[data-agy-theme]`、冬季飘雪图层与自绘窗口控制按钮 |
+| **v2.34.0** | ✅ 已验证 | 全量汉化、外观工作室、侧栏批量管理与多分屏守护均正常 |
+
+如官方发布了更新版本且遇到漏翻或样式异常，欢迎通过 [新版本兼容上报模板](https://github.com/builan14031981-sketch/make-gemini-great-again/issues/new?template=new_version.yml) 反馈。
 
 ---
 
@@ -126,28 +150,35 @@ make-gemini-great-again/
     ├── export_conversation.js            # 会话记录导出工具
     ├── scan_exe.js                       # 客户端安装路径与版本扫描
     └── verify/
-        └── appearance_review_repro.js    # 495 项离线 DOM/样式/状态机回归测试套件
+        └── appearance_review_repro.js    # 离线 DOM / 样式 / 状态机回归测试套件（495 项断言）
 ```
 
 ### 本地验证
 
 ```powershell
-# 校验模块构建产物一致性
-node tools/build_live_patch.js --check
+# 校验模块构建产物一致性与语法
+npm run check
 
-# 语法校验
-node --check live_patch.js
-
-# 运行外观工作室与核心回归测试（495 项断言）
-node tools/verify/appearance_review_repro.js
+# 运行外观工作室与核心回归测试（离线，无需启动客户端）
+npm test
 ```
+
+---
+
+## 参与贡献 / Contributing
+
+欢迎提交漏翻词条、壁纸配色方案、Bug 修复或新版本适配！
+
+- 阅读 [CONTRIBUTING.md](./CONTRIBUTING.md) 了解 60 秒快速补充汉化词条与 PR 提交流程。
+- 发现 Bug、漏翻词条或官方新版本变动，请前往 [Issues](https://github.com/builan14031981-sketch/make-gemini-great-again/issues/new/choose) 选择对应表单提交。
+- 分享壁纸搭配、外观参数预设或日常使用交流，欢迎移步 [Discussions](https://github.com/builan14031981-sketch/make-gemini-great-again/discussions)。
 
 ---
 
 ## 免责声明 / Disclaimer
 
 - 本项目为社区开源的客户端界面汉化与外观体验增强工具，与 Google 或 Antigravity 官方无任何隶属关系。
-- 执行 `node patch.js` 时会自动备份原版 `app.asar`，任何时候均可通过 `node patch.js --restore` 无损还原至官方初始状态。
+- 执行 `npm run patch` 时会自动备份原版 `app.asar`，任何时候均可通过 `npm run restore` 无损还原至官方初始状态。
 - 本项目仅在本地修改客户端前端渲染与界面文案，不收集、不上传任何用户账号、对话记录或本地隐私数据。
 
 ## License

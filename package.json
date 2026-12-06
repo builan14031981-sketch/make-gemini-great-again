@@ -1,14 +1,34 @@
 {
-  "name": "make-google-great-again",
+  "name": "make-gemini-great-again",
   "version": "1.0.0",
-  "description": "",
-  "main": "build_and_verify.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "description": "面向 Windows 版 Google Antigravity 桌面端的模块化全量简体中文汉化、外观工作室与效率增强套件 / Modular Simplified Chinese localization, Appearance Studio, and productivity suite for Google Antigravity Desktop on Windows.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/builan14031981-sketch/make-gemini-great-again.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "homepage": "https://github.com/builan14031981-sketch/make-gemini-great-again#readme",
+  "bugs": {
+    "url": "https://github.com/builan14031981-sketch/make-gemini-great-again/issues"
+  },
+  "scripts": {
+    "build": "node tools/build_live_patch.js",
+    "check": "node tools/build_live_patch.js --check && node --check live_patch.js",
+    "test": "node tools/verify/appearance_review_repro.js",
+    "patch": "node patch.js",
+    "patch:dry": "node patch.js --dry-run",
+    "restore": "node patch.js --restore"
+  },
+  "keywords": [
+    "antigravity",
+    "gemini",
+    "i18n",
+    "chinese-localization",
+    "electron",
+    "windows",
+    "theme",
+    "frosted-glass"
+  ],
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@electron/asar": "^4.3.1"

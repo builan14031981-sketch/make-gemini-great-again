@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 壁纸与外观预设分享 / Wallpaper & Preset Showcase
+    url: https://github.com/builan14031981-sketch/make-gemini-great-again/discussions
+    about: 分享你的壁纸搭配、磨砂参数预设，或交流日常使用技巧
+  - name: 使用问答 / Q&A Discussions
+    url: https://github.com/builan14031981-sketch/make-gemini-great-again/discussions
+    about: 安装配置、自定义路径或其他非 Bug 类问题请前往讨论区提问

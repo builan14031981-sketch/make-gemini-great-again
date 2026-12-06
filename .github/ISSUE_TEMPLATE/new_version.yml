@@ -1,0 +1,32 @@
+name: 官方新版本兼容上报 / New Antigravity Version
+description: 官方发布了新版 Antigravity，上报补丁兼容状态或新界面变动
+title: "[Compat] Antigravity v"
+labels:
+  - compatibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢第一时间同步官方新版本动态！请运行 `npm run patch:dry` 并将输出贴在下方（不会修改你的客户端文件）。
+  - type: input
+    id: new_version
+    attributes:
+      label: 新版本号
+      placeholder: "例如：v2.39.0"
+    validations:
+      required: true
+  - type: textarea
+    id: dry_run_output
+    attributes:
+      label: "`node patch.js --dry-run` 输出"
+      description: 请粘贴命令行输出（如含个人用户名目录请自行脱敏）
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: anomalies
+    attributes:
+      label: 异常现象或新功能界面
+      description: 描述新版本中出现的样式错位、按钮失效或新增未汉化模块，可附截图
+    validations:
+      required: false
