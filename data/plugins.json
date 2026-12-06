@@ -1,0 +1,124 @@
+{
+  "plugins": {
+    "data-agent-kit-plugin": {
+      "name": "Data Agent Kit 数据工程套件",
+      "desc": "专为 Google Cloud 数据工程师打造的助手，用大白话就能自动搭建复杂数据管道、写 Spark 和 BigQuery SQL、跑 dbt 任务与编排整套数据工作流。"
+    },
+    "gcalendar": {
+      "name": "Google 日历",
+      "desc": "智能管理个人与团队日程，自动查看空闲时间、预约排期会议、发送与回复日程邀请。"
+    },
+    "gdocs": {
+      "name": "Google 文档",
+      "desc": "在线文档全能助手，支持读取链接总结正文、草拟新文档、批量修改润色及协同批注。"
+    },
+    "gdrive": {
+      "name": "Google 云端硬盘",
+      "desc": "云盘文件全景管家，飞速搜索文件、整理分类文件夹、安全上传下载及批量共享管理。"
+    },
+    "gsheets": {
+      "name": "Google 表格",
+      "desc": "电子表格数据专家，自动提取分析数据、生成带公式的分析报表、制作图表及数据透视表。"
+    },
+    "gslides": {
+      "name": "Google 幻灯片",
+      "desc": "演示文稿制作助手，自动将备忘草稿转为专业 PPT 幻灯片、编排演讲备注并导出 PDF。"
+    },
+    "android-cli-plugin": {
+      "name": "Android 命令行工具箱",
+      "desc": "Android 移动开发必备底层工具链，直接调用 adb 和 gradle 进行工程构建、真机调试与打包发布。"
+    },
+    "chrome-devtools-plugin": {
+      "name": "Chrome 开发者工具",
+      "desc": "浏览器深度调试与自动化利器，支持无头网页自动化、网络请求抓包分析、性能体检与内存排查。"
+    },
+    "firebase": {
+      "name": "Firebase 全栈云平台",
+      "desc": "现代全栈开发大本营，一键配置用户认证、云数据库规则、静态与 SSR 网页托管及接入 AI 能力。"
+    },
+    "google-antigravity-sdk": {
+      "name": "Google Antigravity 智能体 SDK",
+      "desc": "使用官方 Python SDK 开发、编排并部署自主运行的 AI 智能体与高阶桌面扩展。"
+    },
+    "google-developer-knowledge": {
+      "name": "Google 官方开发者知识库",
+      "desc": "直连 Google 官方最新技术文档，涵盖云平台、Android、Gemini、Firebase 与 Flutter 权威规范。"
+    },
+    "google_maps_platform": {
+      "name": "Google 地图平台",
+      "desc": "Google Maps 官方 API 集成套件，提供高精度地理定位、地址检索、路线规划与地图交互。"
+    },
+    "science": {
+      "name": "Science 科学计算套件",
+      "desc": "专为科研人员打造的工具箱，精选 40+ 项顶尖生物信息学、药物研发、文献检索与基因组分析专用技能。"
+    },
+    "gemini-api": {
+      "name": "Gemini 官方 API 与模型套件",
+      "desc": "为智能体接入最新 SDK 与官方文档，快速构建对话、生图、做视频、语音合成及实时双向音视频应用。"
+    },
+    "google-cloud-developer": {
+      "name": "Google Cloud 开发者中心",
+      "desc": "Google Cloud 云上开发向导，涵盖新项目开通、结算绑定、身份登录鉴权与 gcloud 命令安全体检。"
+    },
+    "modern-web-guidance-plugin": {
+      "name": "现代 Web 前端开发权威规范",
+      "desc": "紧跟当今现代 Web 最新标准，提供 HTML5、现代 CSS 布局、弹窗规范及扩展开发的权威最佳实践。"
+    },
+    "flutter": {
+      "name": "Dart 与 Flutter 官方跨端开发套件",
+      "desc": "一套代码通吃手机、电脑和网页端，提供 Flutter 组件库构建、UI 布局自适应、自动化测试与代码体检。"
+    }
+  },
+  "prompts": {
+    "Create a PySpark notebook to train a distributed Random Forest model on the BigQuery table my_transactions": "帮我在 BigQuery 的 my_transactions 表上创建一个 PySpark 脚本，训练一个分布式随机森林模型",
+    "Find datasets about customer orders in Knowledge Catalog and show their lineage": "在知识目录里帮我查找所有客户订单的数据集，并展示数据流向血缘图",
+    "My last Dataflow job failed. Find the root cause in the logs and propose a fix": "我刚才跑的 Dataflow 任务报错失败了，请在日志里查出原因并告诉我怎么修复",
+    "Book 30 minutes with Priya and Sam next week": "帮我下周约一个和 Priya、Sam 的 30 分钟会议",
+    "What's on my calendar today? Flag any conflicts": "看看我今天日程都有什么安排，如果有时间冲突请标出来",
+    "Block focus time before Friday's launch review": "在周五的产品发布会之前，帮我锁下一段免打扰的专注工作时间",
+    "Summarize this design doc and list the open questions": "提炼这份设计文档的核心内容，并列出目前悬而未决的问题",
+    "Draft a launch announcement in a new doc from my notes": "根据我的备忘草稿，在新文档里起草一份产品上线发布公告",
+    "Reply to the open comments on my doc and resolve them": "帮我回复文档里的所有未决批注，并把它们标记为已解决",
+    "Find last quarter's budget and share it with Alex": "帮我找到上个季度的预算表格，并把它共享给 Alex",
+    "Move this week's design exports into the Launch folder": "把本周导出的所有设计文件归档移动到 Launch 文件夹中",
+    "Download the Q3 report as a PDF": "把第三季度报告导出并下载成 PDF 格式",
+    "Find the trends and outliers in this sales sheet": "分析这份销售数据表，帮我找出整体发展趋势和明显的异常数据",
+    "Build a monthly budget tracker with formulas and a chart": "帮我建一个带自动计算公式和图表的月度预算记账表",
+    "Import this CSV and turn it into a pivot table by region": "导入这个 CSV 数据文件，并按照地区维度自动生成数据透视表",
+    "Turn my project notes into a 10-slide pitch deck": "把我的项目大纲整理成一份 10 页的精美商业路演 PPT",
+    "Add a summary slide and speaker notes to my review deck": "在我的评审 PPT 里加一页总结概括，并为每一页补上演讲者备忘词",
+    "Export the final deck as a PDF": "将做好的最终定稿 PPT 导出为 PDF 格式",
+    "Create a new Android project called MyFirstApp using the empty-activity template": "用 empty-activity 模板帮我新建一个名为 MyFirstApp 的安卓工程",
+    "Run my app on a Samsung Galaxy Ultra device.": "把写好的 App 编译安装并运行在三星手机上",
+    "Test my app and make sure that it's ready to publish to Google Play.": "帮我对 App 进行全方位自动化测试，确保达到 Google Play 商店的上架标准",
+    "Set up Firebase in my app and connect it to a Firebase project": "在我的应用里初始化配置 Firebase，并连上对应的云端项目",
+    "Add Firebase Authentication with Google sign-in to my app": "给我的应用集成 Firebase 用户系统，并加上 Google 账号一键登录功能",
+    "Write and audit Firestore security rules for my data model": "针对我的业务数据结构，编写并体检审计 Firestore 数据库的安全访问规则",
+    "Add a Gemini-powered feature to my app with Firebase AI Logic": "借助 Firebase AI Logic 为我的应用接入 Gemini 驱动的 AI 智能特性",
+    "Deploy my web app with Firebase App Hosting": "使用 Firebase App Hosting 把我的网页应用一键发布部署上线",
+    "Look up the exact gcloud CLI command and IAM roles needed to deploy a Cloud Run service with Secret Manager": "帮我查一下通过 Secret Manager 部署 Cloud Run 服务所需的准确 gcloud 命令和对应权限角色",
+    "Look up the exact `gcloud` CLI command and IAM roles needed to deploy a Cloud Run service with Secret Manager.": "帮我查一下通过 Secret Manager 部署 Cloud Run 服务所需的准确 gcloud 命令和对应权限角色。",
+    "Search official Google documentation for how to implement structured outputs with the Gemini API": "检索 Google 官方文档，看看用 Gemini API 做结构化输出的标准写法是什么",
+    "Search official Google documentation for how to implement structured outputs with the Gemini API.": "检索 Google 官方文档，看看用 Gemini API 做结构化输出的标准写法是什么。",
+    "Compare Cloud Run, GKE Autopilot, and App Engine based on official Google Cloud architecture guides": "根据官方架构手册，详细对比一下 Cloud Run、GKE Autopilot 和 App Engine 的优劣与选型建议",
+    "Compare Cloud Run, GKE Autopilot, and App Engine based on official Google Cloud architecture guides.": "根据官方架构手册，详细对比一下 Cloud Run、GKE Autopilot 和 App Engine 的优劣与选型建议。",
+    "What are the latest Compose navigation best practices according to official Android developer docs?": "查阅官方 Android 文档，目前 Jetpack Compose 导航的最佳实践是什么？",
+    "Help me set up a new Google Cloud project, link billing, and configure local authentication.": "带我新建一个 Google Cloud 项目、绑定好结算账单，并配好电脑本地的身份凭据",
+    "Configure Application Default Credentials (ADC) and IAM permissions for my local development environment.": "为我本地开发环境配好 ADC 认证凭据和必要的 IAM 访问权限",
+    "Search official Google Cloud documentation using Developer Knowledge and validate my gcloud CLI commands.": "使用知识库查阅官方权威文档，并帮我审查要跑的 gcloud 命令行指令是否合规安全",
+    "Build a stateful multi-turn chat script using the Interactions API and the latest models": "使用最新的模型和 Interactions API 写一个带多轮记忆的聊天脚本",
+    "Build a stateful multi-turn chat script using the Interactions API and the latest models.": "使用最新的模型和 Interactions API 写一个带多轮记忆的聊天脚本。",
+    "Create a real-time voice agent using the Gemini Live API and non-blocking function calling": "使用 Gemini Live API 和异步非阻塞工具调用，做一个低延迟的实时语音对话助手",
+    "Create a real-time voice agent using the Gemini Live API and non-blocking function calling.": "使用 Gemini Live API 和异步非阻塞工具调用，做一个低延迟的实时语音对话助手。",
+    "Generate multi-speaker dialogue audio using the latest Gemini TTS models and speech_metadata annotations.": "使用最新的 Gemini TTS 语音模型，根据剧本角色生成多人对话音频。",
+    "Migrate my project from client.models.generate_content to the Interactions API": "把我的项目从老版 generate_content 迁移重构到新的 Interactions API",
+    "Migrate src/ from client.models.generate_content to client.interactions.create.": "把 src 目录下的代码从旧版 client.models.generate_content 迁移至 client.interactions.create。",
+    "Audit this project for modern web best practices and modernization opportunities": "帮我体检这个前端项目，看看哪些地方可以按照现代 Web 标准进行重构优化",
+    "What is the recommended modern way to implement responsive dialogs and popovers?": "在当今现代 Web 标准下，实现响应式弹窗和气泡浮层的最佳推荐方案是什么？",
+    "Build a Chrome Extension with a side panel using Manifest V3 best practices": "遵循 Manifest V3 最新规范，帮我做一个带侧边栏面板的 Chrome 浏览器扩展",
+    "Build a responsive Flutter layout that adapts across mobile, tablet, and desktop form factors": "用 Flutter 写一套能自适应手机、平板和电脑屏幕的响应式界面布局",
+    "Write a widget test using WidgetTester to verify UI rendering and user interactions": "使用 WidgetTester 编写组件测试，验证界面渲染和点击交互是否正常",
+    "Audit my app for accessibility": "对我的应用进行无障碍辅助功能体检，确保残障人士也能顺畅使用",
+    "Diagnose and fix layout overflows or constraint issues in this Flutter widget": "帮我排查并解决这个 Flutter 组件里的界面溢出或尺寸约束报错"
+  }
+}

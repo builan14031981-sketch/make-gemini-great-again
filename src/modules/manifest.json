@@ -1,0 +1,11 @@
+{
+  "entry": "live_patch.js",
+  "modules": [
+    "01_i18n_and_dict.js",
+    "02_split_and_updater.js",
+    "03_batch_hub.js",
+    "04_i18n_hooks_and_skins.js",
+    "05_appearance_studio.js",
+    "06_i18n_rescan.js"
+  ]
+}

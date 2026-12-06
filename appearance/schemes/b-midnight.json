@@ -1,0 +1,25 @@
+{
+  "id": "midnight",
+  "name": "午夜霓虹",
+  "group": "b",
+  "desc": "近黑冷蓝底，深夜长盯屏不刺眼",
+  "mode": "dark",
+  "palette": {
+    "accent": "#35d6f0",
+    "bg": "#04100f",
+    "card": "#0a1a17",
+    "sidebar": "#06140f",
+    "text": "#e6f2ee",
+    "faint": "#8aa8a1",
+    "border": "rgba(110,200,190,0.16)"
+  },
+  "wall": {
+    "css": "radial-gradient(ellipse 90% 60% at 18% -10%, rgba(53,214,240,0.12), transparent 60%), radial-gradient(ellipse 70% 50% at 88% 6%, rgba(60,200,220,0.08), transparent 62%), radial-gradient(ellipse 100% 70% at 50% 112%, rgba(28,58,118,0.18), transparent 66%), linear-gradient(180deg, #060910 0%, #080c14 55%, #05070c 100%)",
+    "veil": 0.72
+  },
+  "swatch": [
+    "#04100f",
+    "#06140f",
+    "#35d6f0"
+  ]
+}

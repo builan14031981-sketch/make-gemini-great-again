@@ -1,0 +1,21 @@
+{
+  "id": "xuanzhi",
+  "name": "宣纸墨",
+  "group": "c",
+  "desc": "米白宣纸底，墨字朱印，读长文如翻旧书",
+  "mode": "light",
+  "palette": {
+    "accent": "#b23a2e",
+    "bg": "#f7f3ea",
+    "card": "#fdfaf3",
+    "sidebar": "#eee7d7",
+    "text": "#1f1c18",
+    "faint": "#6b6259",
+    "border": "rgba(58,46,32,0.12)"
+  },
+  "wall": {
+    "css": "repeating-linear-gradient(0deg,rgba(122,104,74,.032) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(122,104,74,.026) 0 1px,transparent 1px 5px),radial-gradient(120% 80% at 50% -10%,rgba(255,253,246,.6),transparent 65%),linear-gradient(165deg,#f8f4ea,#f2ecdf)",
+    "veil": 0.16
+  },
+  "swatch": ["#f7f3ea", "#eee7d7", "#b23a2e"]
+}

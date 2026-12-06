@@ -1,0 +1,21 @@
+{
+  "id": "kraft",
+  "name": "牛皮纸",
+  "group": "c",
+  "desc": "暖褐纸底配深棕字，焦糖色作点缀",
+  "mode": "light",
+  "palette": {
+    "accent": "#9c5518",
+    "bg": "#ece3d1",
+    "card": "#f4eddd",
+    "sidebar": "#e2d7c0",
+    "text": "#33281c",
+    "faint": "#6f5f4a",
+    "border": "rgba(74,55,32,0.14)"
+  },
+  "wall": {
+    "css": "repeating-linear-gradient(0deg,rgba(120,86,48,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(120,86,48,.04) 0 1px,transparent 1px 7px),radial-gradient(100% 70% at 20% 0%,rgba(255,246,225,.5),transparent 70%),linear-gradient(160deg,#eee5d3,#e6dbc4)",
+    "veil": 0.2
+  },
+  "swatch": ["#ece3d1", "#e2d7c0", "#9c5518"]
+}

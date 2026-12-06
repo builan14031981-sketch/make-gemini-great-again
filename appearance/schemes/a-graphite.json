@@ -1,0 +1,21 @@
+{
+  "id": "graphite",
+  "name": "石墨灰白",
+  "group": "a",
+  "desc": "中性冷灰低饱和，长文阅读不刺眼",
+  "mode": "light",
+  "palette": {
+    "accent": "#2f6feb",
+    "bg": "#f6f7f9",
+    "card": "#ffffff",
+    "sidebar": "#eef1f5",
+    "text": "#15181d",
+    "faint": "#6b7280",
+    "border": "rgba(17,24,39,0.09)"
+  },
+  "wall": {
+    "css": "radial-gradient(1200px 820px at 18% 6%, rgba(255,255,255,0.9), transparent 62%), radial-gradient(900px 700px at 84% 94%, rgba(199,209,222,0.42), transparent 60%), linear-gradient(162deg, #f3f5f8 0%, #eaedf2 50%, #e1e6ed 100%)",
+    "veil": 0.38
+  },
+  "swatch": ["#f6f7f9", "#eef1f5", "#2f6feb"]
+}

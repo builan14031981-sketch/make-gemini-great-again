@@ -1,0 +1,21 @@
+{
+  "id": "violet",
+  "name": "暗紫星云",
+  "group": "b",
+  "desc": "深紫黑底配淡紫，克制的科幻感",
+  "mode": "dark",
+  "palette": {
+    "accent": "#b18cff",
+    "bg": "#0b0812",
+    "card": "#130e1e",
+    "sidebar": "#0e0a17",
+    "text": "#eae2f8",
+    "faint": "#968aae",
+    "border": "rgba(177,140,255,0.13)"
+  },
+  "wall": {
+    "css": "radial-gradient(ellipse 80% 55% at 22% -6%, rgba(177,140,255,0.14), transparent 62%), radial-gradient(ellipse 65% 45% at 90% 12%, rgba(92,70,190,0.11), transparent 60%), radial-gradient(ellipse 100% 60% at 55% 115%, rgba(58,40,118,0.16), transparent 66%), linear-gradient(180deg, #0a0711 0%, #0c0915 55%, #08060e 100%)",
+    "veil": 0.78
+  },
+  "swatch": ["#0b0812", "#0e0a17", "#b18cff"]
+}

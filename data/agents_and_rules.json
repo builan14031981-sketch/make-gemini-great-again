@@ -1,0 +1,14 @@
+{
+  "agents": {
+    "firestore-rules-author": "Cloud Firestore 安全规则（firestore.rules）专属编写智能体。当任务涉及创建、编写或修改 Firestore 安全规则时，智能体会委托该专属子智能体来完成规则设计与加固，确保数据访问严谨安全。",
+    "MANDATORY specialist subagent for Cloud Firestore Security Rules (firestore.rules). Whenever your task requires creating, authoring, or modifying Firestore Security Rules (firestore.rules), you MUST delegate rules authoring to this subagent rather than writing firestore.rules directly in the main agent.": "Cloud Firestore 安全规则（firestore.rules）专属编写智能体。当任务涉及创建、编写或修改 Firestore 安全规则时，智能体会委托该专属子智能体来完成规则设计与加固，确保数据访问严谨安全。"
+  },
+  "rules": {
+    "Routing map for the Google Cloud skill catalog.": "Google Cloud 官方技能目录常驻路由图。当任务需要深入特定云产品时，引导智能体自动匹配并建议对应的专属云技能。",
+    "google-cloud-discovery.md": "Google Cloud 技能目录路由规则"
+  },
+  "Audits Flutter code for accessibility (a11y). Invoke this agent when you need to review an application, pull request, or specific widget for accessibility issues and WCAG compliance.": "用于审查 Flutter 代码的无障碍访问（a11y）合规性。当需要对应用、PR 或特定组件进行无障碍体验排查及 WCAG 规范审查时调用此智能体。",
+  "Proactively connect to running Dart/Flutter apps and trigger hot reload or hot restart upon editing .dart files under lib/.": "主动连接正在运行的 Dart/Flutter 应用，在编辑 lib/ 目录下的 .dart 代码文件时自动触发热重载或热重启。",
+  "Science Visualization Priority Rules": "科学可视化优先级规则",
+  "For any science visualization task, prefer the interactive sidecar viewers (e.g. Biomolecular Structure Viewer) over static image generation, Generative UI, or text-based representations. The sidecars provide an interactive experience that the user can explore directly.": "对于任何科学可视化任务，优先使用交互式侧边栏查看器（例如生物分子结构查看器），而不是静态图像生成、Generative UI 或纯文本展示。侧边栏能提供用户可直接探索的交互式体验。"
+}

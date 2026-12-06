@@ -1,0 +1,35 @@
+node_modules/
+src/unpacked/node_modules/
+.DS_Store
+Thumbs.db
+
+# ---- 2026-10-21 追加：排除废包与大文件 ----
+dist/*.patched
+dist/asar_unpack*/
+dist/test.asar
+scratch/
+*.bak
+*.bak-*
+app.asar.working-*.bak
+tools/web_main.js
+logs/
+
+tools/antigrative-dashboard/
+
+# ---- 2026-11-08 追加：二进制大件全出 git（磁盘保留）----
+dist/
+backup/
+
+# ---- 2026-11-08：逆向工作区/解包双份出 git（磁盘保留）----
+reverse/
+src/*
+!src/modules/
+rea/
+
+# 方案构建器的原子写备份（1MB 级，不入库）
+live_patch.js.bak
+live_patch.js.tmp
+
+# ---- 2026-11-10 整理：第三方 agent 工具状态库（sqlite/db，不入库，磁盘留档）----
+.rivet/
+.pending_repack

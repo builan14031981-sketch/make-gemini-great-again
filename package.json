@@ -1,0 +1,16 @@
+{
+  "name": "make-google-great-again",
+  "version": "1.0.0",
+  "description": "",
+  "main": "build_and_verify.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@electron/asar": "^4.3.1"
+  }
+}

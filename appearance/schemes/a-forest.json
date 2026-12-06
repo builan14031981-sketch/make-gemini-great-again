@@ -1,0 +1,25 @@
+{
+  "id": "forest",
+  "name": "墨绿",
+  "group": "a",
+  "desc": "浅墨绿灰底，深绿强调，温和不甜腻",
+  "mode": "light",
+  "palette": {
+    "accent": "#2e6b4f",
+    "bg": "#e7efe4",
+    "card": "#f4faf1",
+    "sidebar": "#dbe7d8",
+    "text": "#16211a",
+    "faint": "#5d7263",
+    "border": "rgba(22,45,32,0.10)"
+  },
+  "wall": {
+    "css": "radial-gradient(1000px 720px at 12% 4%, rgba(255,255,255,0.8), transparent 60%), radial-gradient(880px 640px at 86% 96%, rgba(178,203,184,0.4), transparent 62%), linear-gradient(156deg, #eaf2e7 0%, #e7ede5 50%, #dfe7dd 100%)",
+    "veil": 0.34
+  },
+  "swatch": [
+    "#e7efe4",
+    "#dbe7d8",
+    "#2e6b4f"
+  ]
+}

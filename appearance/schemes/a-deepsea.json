@@ -1,0 +1,21 @@
+{
+  "id": "deepsea",
+  "name": "深海藏青",
+  "group": "a",
+  "desc": "藏青底冷白字，工程师仪表盘气质",
+  "mode": "dark",
+  "palette": {
+    "accent": "#45b8e8",
+    "bg": "#0d1522",
+    "card": "#131d2e",
+    "sidebar": "#0a1120",
+    "text": "#e6edf7",
+    "faint": "#8b9bb4",
+    "border": "rgba(148,175,214,0.14)"
+  },
+  "wall": {
+    "css": "radial-gradient(1100px 760px at 22% -6%, rgba(64,132,205,0.18), transparent 60%), radial-gradient(900px 720px at 88% 104%, rgba(24,84,140,0.22), transparent 58%), linear-gradient(172deg, #0a1220 0%, #0e1a2b 54%, #0b1524 100%)",
+    "veil": 0.56
+  },
+  "swatch": ["#0d1522", "#0a1120", "#45b8e8"]
+}

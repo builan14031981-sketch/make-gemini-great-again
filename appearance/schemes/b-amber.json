@@ -1,0 +1,21 @@
+{
+  "id": "amber",
+  "name": "暖夜琥珀",
+  "group": "b",
+  "desc": "深褐黑底配琥珀，像台灯下的暖光",
+  "mode": "dark",
+  "palette": {
+    "accent": "#f5a63c",
+    "bg": "#120d08",
+    "card": "#1b130c",
+    "sidebar": "#160f09",
+    "text": "#f4e8d9",
+    "faint": "#a58c72",
+    "border": "rgba(245,166,60,0.12)"
+  },
+  "wall": {
+    "css": "radial-gradient(ellipse 85% 55% at 80% -8%, rgba(245,166,60,0.12), transparent 62%), radial-gradient(ellipse 70% 45% at 12% 4%, rgba(180,92,32,0.10), transparent 60%), radial-gradient(ellipse 100% 65% at 45% 110%, rgba(96,54,18,0.18), transparent 66%), linear-gradient(165deg, #140e08 0%, #110c07 58%, #0c0805 100%)",
+    "veil": 0.74
+  },
+  "swatch": ["#120d08", "#160f09", "#f5a63c"]
+}

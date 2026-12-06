@@ -1,0 +1,25 @@
+{
+  "id": "tape",
+  "name": "复古磁带",
+  "group": "c",
+  "desc": "灰米印刷底，深靛字配洋红，八十年代感",
+  "mode": "light",
+  "palette": {
+    "accent": "#c2185b",
+    "bg": "#dedcd5",
+    "card": "#ecebe4",
+    "sidebar": "#d2cfc7",
+    "text": "#232c4a",
+    "faint": "#6b6f7a",
+    "border": "rgba(35,44,74,0.12)"
+  },
+  "wall": {
+    "css": "repeating-linear-gradient(45deg,rgba(35,44,74,.035) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(194,24,91,.022) 0 1px,transparent 1px 5px),radial-gradient(95% 75% at 50% 108%,rgba(35,44,74,.08),transparent 62%),linear-gradient(165deg,#dfddd6,#e7e3d9)",
+    "veil": 0.18
+  },
+  "swatch": [
+    "#dedcd5",
+    "#d2cfc7",
+    "#c2185b"
+  ]
+}
