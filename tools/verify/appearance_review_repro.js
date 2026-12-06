@@ -2440,7 +2440,21 @@ try {
   eq('T58 reset() 后彻底清理 data-mgga-light-text 属性',
     document.documentElement.getAttribute('data-mgga-light-text'), null);
 
-  line('断言汇总（T7 / T9–T58，stub 已真实反映 DOM 行为与跨模级联）');
+  // ---- T59 · A-23：浅色文字/深色壁纸输入光标 caret-color、聚焦指示与选区高亮 ----
+  line('T59 A-23 data-mgga-light-text 输入光标 caret-color / .surface-composer-card:focus-within / ::selection');
+  const css59 = cssRules();
+  check('T59 buildCss 包含 data-mgga-light-text="1" 强制白色光标 caret-color: #ffffff 规则（覆盖 textarea / input / contenteditable / ProseMirror / surface-composer-card）',
+    /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on textarea,[\s\S]*html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \[contenteditable="true"\],[\s\S]*html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \.surface-composer-card \*[\s\S]*caret-color:\s*#ffffff\s*!important/.test(css59) &&
+    /:root\[data-mgga-light-text="1"\] body\.mgga-appearance-on \[contenteditable="true"\]/.test(css59));
+  check('T59 buildCss 包含 data-mgga-light-text="1" 输入框 .surface-composer-card:focus-within 柔和亮边与内光环规则',
+    /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \.surface-composer-card:focus-within[\s\S]*border-color:\s*rgba\(255,\s*255,\s*255,\s*0\.36\)\s*!important;[\s\S]*box-shadow:\s*0 0 0 1px rgba\(255,\s*255,\s*255,\s*0\.16\)\s*!important;/.test(css59));
+  check('T59 buildCss 包含 data-mgga-light-text="1" 选区 ::selection 蓝色半透高亮规则',
+    /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on ::selection[\s\S]*background-color:\s*rgba\(96,\s*165,\s*250,\s*0\.38\)\s*!important;/.test(css59));
+  check('T59 buildCss 包含 data-mgga-light-text="0" 深色光标 caret-color: #1D1C1C 与浅色态 .surface-composer-card:focus-within 规则',
+    /html\[data-mgga-light-text="0"\] body\.mgga-appearance-on textarea,[\s\S]*html\[data-mgga-light-text="0"\] body\.mgga-appearance-on \[contenteditable="true"\][\s\S]*caret-color:\s*#1D1C1C\s*!important/.test(css59) &&
+    /html\[data-mgga-light-text="0"\] body\.mgga-appearance-on \.surface-composer-card:focus-within\s*\{\s*border-color:\s*rgba\(29,\s*28,\s*28,\s*0\.28\)\s*!important;/.test(css59));
+
+  line('断言汇总（T7 / T9–T59，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
   if (FAIL) console.log('失败项：\n  - ' + FAILS.join('\n  - '));
   if (GUARDS.length) {
