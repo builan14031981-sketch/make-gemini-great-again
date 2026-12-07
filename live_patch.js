@@ -2762,7 +2762,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         // --- A-24 2.38.0 自动化空态文案 ---
         "No automations yet": "暂无自动化任务",
         "No 自动化 yet": "暂无自动化任务",
-        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。"
+        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。",
+        // --- A-25 2.38.0 远程控制设置词条 ---
+        "Device name": "设备名称",
+        "Scan the code to open this device in Remote Control, or": "扫码在远程控制中打开此设备，或",
+        "Scan the code to open this device in Remote Control, or ": "扫码在远程控制中打开此设备，或"
     });
 })();
 
@@ -11901,7 +11905,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
     'use strict';
     var W = window;
 
-    var VERSION = '20261207a';
+    var VERSION = '20261207b';
     var INSTANCE_ID = VERSION + '-' + Math.random().toString(36).slice(2, 10);
     var LS_KEY = 'mgga.appearance.v1';
     var STYLE_ID = 'mgga-appearance-style';
@@ -14925,6 +14929,12 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '  --popover: rgba(26, 28, 36, 0.96);',
             '  --sidebar: rgba(18, 20, 26, 0.96);',
             '  --sidebar-bg: rgba(18, 20, 26, 0.96);',
+            '  --secondary: rgba(255, 255, 255, 0.14);',
+            '  --secondary-foreground: rgba(242, 244, 248, 0.88);',
+            '  --muted: rgba(255, 255, 255, 0.08);',
+            '  --accent: rgba(255, 255, 255, 0.12);',
+            '  --accent-foreground: #F2F4F8;',
+            '  --border: rgba(255, 255, 255, 0.14);',
             '  --foreground: #F2F4F8;',
             '  --popover-foreground: #F2F4F8;',
             '  --muted-foreground: rgba(242, 244, 248, 0.68);',
@@ -14935,6 +14945,48 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '}',
             'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] .bg-sidebar {',
             '  background-color: rgba(18, 20, 26, 0.96) !important;',
+            '}',
+            /* [A-25] 设置弹窗（[role="dialog"]）在 data-mgga-light-text="1" 下的分段控件/选中胶囊与高对比度护栏：修复选中胶囊白底白字 */
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="radiogroup"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="tablist"] {',
+            '  background: rgba(255, 255, 255, 0.06) !important;',
+            '  background-color: rgba(255, 255, 255, 0.06) !important;',
+            '  border-color: rgba(255, 255, 255, 0.14) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] button:not([data-pressed]):not([aria-pressed="true"]) {',
+            '  background: transparent !important;',
+            '  background-color: transparent !important;',
+            '  color: rgba(242, 244, 248, 0.72) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] button:not([data-pressed]):not([aria-pressed="true"]):hover {',
+            '  color: #ffffff !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] button[data-pressed],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] button[aria-pressed="true"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="radio"][aria-checked="true"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="tab"][aria-selected="true"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] button[aria-pressed="true"]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] button[data-pressed]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-state="active"]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-state="checked"]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-checked]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-active]:not([role="switch"]):not([role="checkbox"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] [class*="bg-white"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="tablist"] [class*="bg-white"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="radiogroup"] [class*="bg-white"] {',
+            '  background: rgba(255, 255, 255, 0.18) !important;',
+            '  background-color: rgba(255, 255, 255, 0.18) !important;',
+            '  color: #ffffff !important;',
+            '  border: 1px solid rgba(255, 255, 255, 0.22) !important;',
+            '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-white"]:not([class*="bg-white/"]):not([data-slot="toggle-group"] *):not([role="tablist"] *):not([role="radiogroup"] *):not([data-pressed]):not([aria-pressed="true"]):not([aria-selected="true"]):not([data-state="active"]):not([data-state="checked"]),',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-foreground"]:not([class*="bg-foreground/"]) {',
+            '  color: #18181B !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-primary"]:not([class*="bg-primary/"]) {',
+            '  color: var(--primary-foreground, #ffffff) !important;',
             '}',
             'body.mgga-appearance-on .text-muted-foreground:not(#mgga-appearance-panel *):not(pre *):not(.shiki *):not([data-testid="send-button"]):not([data-testid="send-button"] *),',
             'body.mgga-appearance-on [class*="muted-foreground"]:not(#mgga-appearance-panel *):not(pre *):not(.shiki *):not([data-testid="send-button"]):not([data-testid="send-button"] *) {',

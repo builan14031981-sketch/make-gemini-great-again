@@ -2483,7 +2483,29 @@ try {
   eq('T60 reset() 后彻底清理 data-mgga-text-shadow 属性',
     document.documentElement.getAttribute('data-mgga-text-shadow'), null);
 
-  line('断言汇总（T7 / T9–T60，stub 已真实反映 DOM 行为与跨模级联）');
+  // ---- T61 · A-25：[role="dialog"] 分段控件选中胶囊 + bg-white / bg-primary 对比度护栏 ----
+  line('T61 A-25 data-mgga-light-text="1" 设置弹窗分段控件选中胶囊与 bg-white 对比度护栏');
+  const css61 = cssRules();
+  check('T61 buildCss 在 [role="dialog"] 覆写 --secondary / --muted / --accent 防止浅色宿主变量泄漏',
+    css61.includes('--secondary: rgba(255, 255, 255, 0.14);') &&
+    css61.includes('--muted: rgba(255, 255, 255, 0.08);') &&
+    css61.includes('--accent: rgba(255, 255, 255, 0.12);'));
+  check('T61 buildCss 包含 [role="dialog"] 分段控件轨道暗玻璃样式（[data-slot="toggle-group"] / [role="radiogroup"] / [role="tablist"]）',
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"]') &&
+    css61.includes('background: rgba(255, 255, 255, 0.06) !important;'));
+  check('T61 buildCss 包含 [role="dialog"] 选中胶囊高对比暗玻璃样式（data-pressed / aria-pressed / radio / tab / data-state）',
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [data-slot="toggle-group"] button[data-pressed]') &&
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="radio"][aria-checked="true"]') &&
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [role="tab"][aria-selected="true"]') &&
+    css61.includes('background: rgba(255, 255, 255, 0.18) !important;') &&
+    css61.includes('border: 1px solid rgba(255, 255, 255, 0.22) !important;') &&
+    css61.includes('box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;'));
+  check('T61 buildCss 包含 [role="dialog"] bg-white / bg-foreground / bg-primary 对比度兜底护栏',
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-white"]:not([class*="bg-white/"])') &&
+    css61.includes('color: #18181B !important;') &&
+    css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-primary"]:not([class*="bg-primary/"])'));
+
+  line('断言汇总（T7 / T9–T61，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
   if (FAIL) console.log('失败项：\n  - ' + FAILS.join('\n  - '));
   if (GUARDS.length) {

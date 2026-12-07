@@ -2762,7 +2762,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         // --- A-24 2.38.0 自动化空态文案 ---
         "No automations yet": "暂无自动化任务",
         "No 自动化 yet": "暂无自动化任务",
-        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。"
+        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。",
+        // --- A-25 2.38.0 远程控制设置词条 ---
+        "Device name": "设备名称",
+        "Scan the code to open this device in Remote Control, or": "扫码在远程控制中打开此设备，或",
+        "Scan the code to open this device in Remote Control, or ": "扫码在远程控制中打开此设备，或"
     });
 })();
 
