@@ -1295,6 +1295,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         }
     }
 
+    // 动态规则：兼容 React 拆分文本节点导致的 "No 自动化 yet" / "No automations yet"
+    if (/^No\s+(?:automations|自动化)\s+yet$/i.test(stripped)) {
+        return '暂无自动化任务';
+    }
+
     // 快速短路：小于 20 字符的短文本或已含中文字符的正文，绝不可能是长篇英文插件许可证/提示词/技能描述，直接跳过 O(N) 扫描
     if (stripped.length < 20 || /[\u4e00-\u9fa5]/.test(stripped)) {
         if (norm === 'Build applications with the' || norm === 'Build applications with the ') return '';
@@ -2753,7 +2758,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         // --- A-20 2.38.0 侧边栏与回复操作区静态词条 / aria-label ---
         "Customize Sidebar": "自定义侧边栏",
         "Fork Conversation": "分支会话",
-        "Response actions": "回复操作"
+        "Response actions": "回复操作",
+        // --- A-24 2.38.0 自动化空态文案 ---
+        "No automations yet": "暂无自动化任务",
+        "No 自动化 yet": "暂无自动化任务",
+        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。"
     });
 })();
 

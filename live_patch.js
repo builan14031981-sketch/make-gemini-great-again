@@ -1295,6 +1295,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         }
     }
 
+    // 动态规则：兼容 React 拆分文本节点导致的 "No 自动化 yet" / "No automations yet"
+    if (/^No\s+(?:automations|自动化)\s+yet$/i.test(stripped)) {
+        return '暂无自动化任务';
+    }
+
     // 快速短路：小于 20 字符的短文本或已含中文字符的正文，绝不可能是长篇英文插件许可证/提示词/技能描述，直接跳过 O(N) 扫描
     if (stripped.length < 20 || /[\u4e00-\u9fa5]/.test(stripped)) {
         if (norm === 'Build applications with the' || norm === 'Build applications with the ') return '';
@@ -2753,7 +2758,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         // --- A-20 2.38.0 侧边栏与回复操作区静态词条 / aria-label ---
         "Customize Sidebar": "自定义侧边栏",
         "Fork Conversation": "分支会话",
-        "Response actions": "回复操作"
+        "Response actions": "回复操作",
+        // --- A-24 2.38.0 自动化空态文案 ---
+        "No automations yet": "暂无自动化任务",
+        "No 自动化 yet": "暂无自动化任务",
+        "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划定时运行提示词，例如每日早报总结昨日变更。运行记录将显示在此处。"
     });
 })();
 
@@ -11892,7 +11901,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
     'use strict';
     var W = window;
 
-    var VERSION = '20261206g';
+    var VERSION = '20261207a';
     var INSTANCE_ID = VERSION + '-' + Math.random().toString(36).slice(2, 10);
     var LS_KEY = 'mgga.appearance.v1';
     var STYLE_ID = 'mgga-appearance-style';
@@ -13508,6 +13517,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         // 方案明暗标记一并还原，仅在暗宿主且非 resetToNative 时同步标记，浅色原生保持干净无 data-mgga-dark
         try { if (document.documentElement) document.documentElement.removeAttribute('data-mgga-scheme-mode'); } catch (e6) { void e6; }
         try { if (document.documentElement) document.documentElement.removeAttribute('data-mgga-light-text'); } catch (e6b) { void e6b; }
+        try { if (document.documentElement) document.documentElement.removeAttribute('data-mgga-text-shadow'); } catch (e6c) { void e6c; }
         try {
             var dElR = document.documentElement;
             if (dElR) {
@@ -13904,6 +13914,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         var shadowVal = computeTextShadowValue(isLightText);
         setVarWide('--mgga-text-shadow', shadowVal);
         markVar(schemeVars, '--mgga-text-shadow');
+        try { if (document.documentElement) document.documentElement.setAttribute('data-mgga-text-shadow', shadowVal === 'none' ? '0' : '1'); } catch (eTs) { void eTs; }
     }
 
     function applyTextAndShadow() {
@@ -13958,6 +13969,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             : (alphaNow >= 0.5 ? 'rgba(10, 10, 12, 0.11)' : 'rgba(15, 23, 42, 0.14)');
 
         writePair('--mgga-text-shadow', shadowVal);
+        try { if (document.documentElement) document.documentElement.setAttribute('data-mgga-text-shadow', shadowVal === 'none' ? '0' : '1'); } catch (eTs2) { void eTs2; }
         writePair('--mgga-text-muted', mutedFg);
         writePair('--mgga-hr-color', hrCol);
         writePair('--mgga-voice-fg', voiceFg);
@@ -15338,6 +15350,74 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '}',
             'html[data-mgga-light-text="0"] body.mgga-appearance-on .surface-composer-card:focus-within {',
             '  border-color: rgba(29, 28, 28, 0.28) !important;',
+            '}',
+            /* [A-24] 方案2+方案3融合：深色壁纸/浅色文字且非实底（:not(.mgga-surface-opaque)）下的自动化/插件/非对话主视图方向性柔光暗幕 + 文字防吞软光晕 + 暗色磨砂玻璃卡片衬底 */
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-sidecar-type="automation"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) {',
+            '  background-color: transparent !important;',
+            '  background-image: linear-gradient(105deg, rgba(10, 12, 18, 0.34) 0%, rgba(10, 12, 18, 0.16) 55%, rgba(10, 12, 18, 0.08) 100%) !important;',
+            '}',
+            'html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] :is(h1, h2, h3, h4, p, span, a, label, button):not(pre *):not(.shiki *):not(code *),',
+            'html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) [data-sidecar-type="automation"] :is(h1, h2, h3, h4, p, span, a, label, button):not(pre *):not(.shiki *):not(code *),',
+            'html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] :is(h1, h2, h3, h4, p, span, a, label, button):not(pre *):not(.shiki *):not(code *),',
+            'html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] :is(h1, h2, h3, h4, p, span, a, label, button):not(pre *):not(.shiki *):not(code *),',
+            'html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) :is(h1, h2, h3, h4, p, span, a, label, button):not(pre *):not(.shiki *):not(code *) {',
+            '  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.58), 0 0 8px rgba(0, 0, 0, 0.28) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] svg,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-sidecar-type="automation"] svg,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] svg,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] svg,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) svg {',
+            '  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.52)) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecar-list-empty"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="remote-automation-chat-card"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="customizations-empty-state"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="customization-card"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="marketplace-bundles-banner"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="plugin-suggestion-card"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="mcp-server-row"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecar-create-with-prompt"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecar-new-button"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="cloud-trigger-renew-all-credentials"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] .bg-card,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] .rounded-xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] .rounded-2xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] header,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] input[type="search"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] input[type="text"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"] [role="searchbox"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] .bg-card,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] .rounded-xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] .rounded-2xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] .rounded-3xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] header,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] input[type="search"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] input[type="text"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"] [role="searchbox"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] .bg-card,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] .rounded-xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] .rounded-2xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="project-customizations-content"] .rounded-3xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) .bg-card,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) .rounded-xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) .rounded-2xl.border,',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) .agy-sheet:not(:has([data-testid="conversation-view"])):not(:has(.group\\/pane)) .rounded-3xl.border {',
+            '  background: rgba(16, 18, 24, 0.44) !important;',
+            '  background-color: rgba(16, 18, 24, 0.44) !important;',
+            '  backdrop-filter: blur(12px) saturate(1.2) !important;',
+            '  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;',
+            '  border: 1px solid rgba(255, 255, 255, 0.10) !important;',
+            '  border-radius: 12px;',
+            '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -10px rgba(0, 0, 0, 0.35) !important;',
+            '}',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecar-list-empty"],',
+            'html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="customizations-empty-state"] {',
+            '  padding: 28px 24px !important;',
             '}',
             /* [P0-4] 跨模代码块保护：当宿主明暗与方案相反时为 Shiki/pre 保持与宿主语法 token 匹配的衬底 */
             ':root[data-mgga-dark="0"] body.theme-dark.mgga-appearance-on pre,',
@@ -17040,6 +17120,22 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
     function scan() {
         try {
             if (!document.body) return;
+            // A-24: 兼容 React 拆分文本节点（"No " + "automations" + " yet"），原位写值不删节点以免破坏 React reconciliation
+            var emptyPs = document.querySelectorAll('[data-testid="sidecar-list-empty"] p');
+            for (var ep = 0; ep < emptyPs.length; ep++) {
+                var pEl = emptyPs[ep];
+                var pNorm = norm(pEl.textContent || '');
+                if (/^No\s+(?:automations|自动化)\s+yet$/i.test(pNorm)) {
+                    var tNodes = [];
+                    for (var cn = 0; cn < pEl.childNodes.length; cn++) {
+                        if (pEl.childNodes[cn].nodeType === 3) tNodes.push(pEl.childNodes[cn]);
+                    }
+                    if (tNodes.length > 0 && tNodes.length === pEl.childNodes.length) {
+                        tNodes[0].nodeValue = '暂无自动化任务';
+                        for (var tn = 1; tn < tNodes.length; tn++) tNodes[tn].nodeValue = '';
+                    }
+                }
+            }
             var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
             var n;
             while ((n = tw.nextNode())) {

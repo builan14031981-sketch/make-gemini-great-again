@@ -2454,7 +2454,36 @@ try {
     /html\[data-mgga-light-text="0"\] body\.mgga-appearance-on textarea,[\s\S]*html\[data-mgga-light-text="0"\] body\.mgga-appearance-on \[contenteditable="true"\][\s\S]*caret-color:\s*#1D1C1C\s*!important/.test(css59) &&
     /html\[data-mgga-light-text="0"\] body\.mgga-appearance-on \.surface-composer-card:focus-within\s*\{\s*border-color:\s*rgba\(29,\s*28,\s*28,\s*0\.28\)\s*!important;/.test(css59));
 
-  line('断言汇总（T7 / T9–T59，stub 已真实反映 DOM 行为与跨模级联）');
+  // ---- T60 · A-24：浅色文字/深色壁纸半透态自动化/插件页方向性可读性暗幕 + 软光晕 + 暗色磨砂卡片衬底 ----
+  line('T60 A-24 自动化/插件/非对话页方向性暗幕 + 软光晕 + 暗色磨砂玻璃卡片规则');
+  reload(INITIAL_STATE, 'theme-light');
+  A.set({ enabled: true, wp: { kind: 'preset', id: 'noir' }, glass: { on: true, alpha: 0.1 }, text: { color: null, shadow: 0 } });
+  eq('T60 shadow=0 时设置 data-mgga-text-shadow="0"',
+    document.documentElement.getAttribute('data-mgga-text-shadow'), '0');
+  A.set({ text: { shadow: 0.45 } });
+  eq('T60 shadow>0 时设置 data-mgga-text-shadow="1"',
+    document.documentElement.getAttribute('data-mgga-text-shadow'), '1');
+  const css60 = cssRules();
+  check('T60 buildCss 包含 A-24 方向性可读性暗幕（限定 data-mgga-light-text="1" 且 :not(.mgga-surface-opaque)）',
+    css60.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"]') &&
+    css60.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="workspace-customizations-view"]') &&
+    css60.includes('linear-gradient(105deg, rgba(10, 12, 18, 0.34) 0%, rgba(10, 12, 18, 0.16) 55%, rgba(10, 12, 18, 0.08) 100%)'));
+  check('T60 buildCss 包含 A-24 软光晕 text-shadow 与图标 drop-shadow 规则（仅 shadow=0 启用）',
+    css60.includes('html[data-mgga-light-text="1"]:not([data-mgga-text-shadow="1"]) body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecars-view"]') &&
+    css60.includes('text-shadow: 0 1px 3px rgba(0, 0, 0, 0.58), 0 0 8px rgba(0, 0, 0, 0.28) !important;') &&
+    css60.includes('filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.52)) !important;'));
+  check('T60 buildCss 包含 A-24 暗色磨砂玻璃卡片衬底规则（sidecar-list-empty / customization-card / marketplace-bundles-banner / bg-card）',
+    css60.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="sidecar-list-empty"]') &&
+    css60.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="customization-card"]') &&
+    css60.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on:not(.mgga-surface-opaque) [data-testid="marketplace-bundles-banner"]') &&
+    css60.includes('background: rgba(16, 18, 24, 0.44) !important;') &&
+    css60.includes('backdrop-filter: blur(12px) saturate(1.2) !important;') &&
+    css60.includes('border: 1px solid rgba(255, 255, 255, 0.10) !important;'));
+  A.reset();
+  eq('T60 reset() 后彻底清理 data-mgga-text-shadow 属性',
+    document.documentElement.getAttribute('data-mgga-text-shadow'), null);
+
+  line('断言汇总（T7 / T9–T60，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
   if (FAIL) console.log('失败项：\n  - ' + FAILS.join('\n  - '));
   if (GUARDS.length) {

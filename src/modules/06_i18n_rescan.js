@@ -51,6 +51,22 @@
     function scan() {
         try {
             if (!document.body) return;
+            // A-24: 兼容 React 拆分文本节点（"No " + "automations" + " yet"），原位写值不删节点以免破坏 React reconciliation
+            var emptyPs = document.querySelectorAll('[data-testid="sidecar-list-empty"] p');
+            for (var ep = 0; ep < emptyPs.length; ep++) {
+                var pEl = emptyPs[ep];
+                var pNorm = norm(pEl.textContent || '');
+                if (/^No\s+(?:automations|自动化)\s+yet$/i.test(pNorm)) {
+                    var tNodes = [];
+                    for (var cn = 0; cn < pEl.childNodes.length; cn++) {
+                        if (pEl.childNodes[cn].nodeType === 3) tNodes.push(pEl.childNodes[cn]);
+                    }
+                    if (tNodes.length > 0 && tNodes.length === pEl.childNodes.length) {
+                        tNodes[0].nodeValue = '暂无自动化任务';
+                        for (var tn = 1; tn < tNodes.length; tn++) tNodes[tn].nodeValue = '';
+                    }
+                }
+            }
             var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
             var n;
             while ((n = tw.nextNode())) {
