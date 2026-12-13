@@ -14,7 +14,7 @@
     'use strict';
     var W = window;
 
-    var VERSION = '20261213c';
+    var VERSION = '20261213d';
     var INSTANCE_ID = VERSION + '-' + Math.random().toString(36).slice(2, 10);
     var LS_KEY = 'mgga.appearance.v1';
     var STYLE_ID = 'mgga-appearance-style';
@@ -52,7 +52,7 @@
         { id: 'aurora', name: '极光', css: 'radial-gradient(1200px 800px at 12% 18%, #bfeee6 0%, rgba(191,238,230,0) 62%),radial-gradient(1000px 760px at 88% 12%, #cdd6f7 0%, rgba(205,214,247,0) 58%),radial-gradient(900px 900px at 46% 104%, #f6d2e4 0%, rgba(246,210,228,0) 62%),linear-gradient(158deg,#fbfcfe 0%,#eef2f8 100%)' },
         { id: 'mesh', name: '网格渐变', css: 'radial-gradient(760px 760px at 8% 88%, #ffe0d1 0%, rgba(255,224,209,0) 60%),radial-gradient(820px 820px at 92% 8%, #d9ecff 0%, rgba(217,236,255,0) 60%),radial-gradient(700px 700px at 70% 92%, #e6e2ff 0%, rgba(230,226,255,0) 62%),linear-gradient(150deg,#ffffff,#f4f6fa)' },
         { id: 'dusk', name: '暮色', css: 'radial-gradient(900px 620px at 78% 8%, #ffd0b8 0%, rgba(255,208,184,0) 58%),radial-gradient(900px 700px at 10% 92%, #c9b8ff 0%, rgba(201,184,255,0) 60%),linear-gradient(155deg,#fdf7f3,#eee9f7)' },
-        { id: 'mint', name: '陶土', css: 'radial-gradient(ellipse 75% 65% at 22% 20%, rgba(198,132,102,0.52), transparent 72%), radial-gradient(ellipse 70% 65% at 80% 78%, rgba(164,104,80,0.44), transparent 70%), linear-gradient(160deg, #f3e8df 0%, #e4cfc0 52%, #d2b4a0 100%)' },
+        { id: 'mint', name: '陶土', css: 'radial-gradient(ellipse 75% 65% at 18% 18%, rgba(214, 166, 138, 0.18), transparent 68%), radial-gradient(ellipse 70% 65% at 84% 82%, rgba(196, 152, 126, 0.14), transparent 68%), linear-gradient(160deg, #faf7f3 0%, #f4eee6 54%, #ede4da 100%)' },
         { id: 'noir', name: '深空', css: 'radial-gradient(800px 600px at 18% 12%, #1b2a44 0%, rgba(27,42,68,0) 62%),radial-gradient(760px 700px at 86% 86%, #2a1f3d 0%, rgba(42,31,61,0) 60%),linear-gradient(158deg,#0d0f13,#151922)' },
         { id: 'plain', name: '纯色', css: 'linear-gradient(0deg,#f6f7f9,#f6f7f9)' }
     ];
@@ -1212,7 +1212,7 @@
         noir: 0.09,
         dusk: 0.85,
         aurora: 0.90,
-        mint: 0.72,
+        mint: 0.90,
         mesh: 0.93,
         plain: 0.95
     };
