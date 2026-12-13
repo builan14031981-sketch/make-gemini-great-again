@@ -2564,6 +2564,9 @@ try {
   A.set({ wp: { blur: 24, scale: 1 } });
   eq('T64 blur=24px 时 .mgga-wp-img 外扩封顶 -48px',
     wpImg64.style.getPropertyValue('inset') + '|' + wpImg64.style.transform, '-48px|none');
+  check('T64 右侧辅助面板 [data-testid="aux-pane-split"] > div:last-child .flex-col.browser-hole-ancestor 统一承接 --mgga-surface-blur（消除楚河汉界磨砂断层）',
+    css64.includes('body.mgga-appearance-on [data-testid="aux-pane-split"] > div:last-child .flex-col.browser-hole-ancestor:not(:has(.group\\/pane))') &&
+    css64.includes('backdrop-filter: var(--mgga-surface-blur, none) !important;'));
 
   line('断言汇总（T7 / T9–T64，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
