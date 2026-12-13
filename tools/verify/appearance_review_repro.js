@@ -1838,7 +1838,7 @@ try {
   A.open();
   const p43 = panelEl();
   const swGrid43 = p43.querySelectorAll('.mgga-ap-grid .mgga-ap-sw');
-  eq('T43 预设网格恰好 6 张卡片（3×2 填满 0 空洞）', swGrid43.length, 6);
+  eq('T43 预设网格恰好 5 张卡片（单行 5 列：纯色无图 / 极光 / 暮色 / 陶土 / 深空）', swGrid43.length, 5);
   const myImgCard43 = p43.querySelector('.mgga-ap-gallery');
   check('T43 「我的壁纸画廊」容器结构 .mgga-ap-gallery 存在', !!myImgCard43);
   const alphaRange43 = p43.querySelector('input[type=range][data-key="alpha"]');
@@ -2526,7 +2526,46 @@ try {
   check('T63 buildCss 在 data-mgga-light-text="1" .surface-composer-card:focus-within 保留基础 2 层阴影并叠加聚焦光环（3 层 box-shadow）',
     css63.includes('box-shadow: inset 0 1px 0 var(--mgga-glass-hi, rgba(255,255,255,0.22)), 0 10px 28px -10px rgba(0,0,0,0.22), 0 0 0 1px rgba(255, 255, 255, 0.16) !important;'));
 
-  line('断言汇总（T7 / T9–T63，stub 已真实反映 DOM 行为与跨模级联）');
+  // ---- T64 · A-28：分屏任务完成提醒去绿框改 2px 顶部冰蓝极光微光条 + 预设单行 5 列紧凑卡片与「陶土」替换「薄荷」 ----
+  line('T64 A-28 04_i18n_hooks_and_skins.js 顶部 2px 极光微光条 + 05_appearance_studio.js 单行 5 列紧凑预设与陶土');
+  const mod04Src = fs.readFileSync(path.join(ROOT, 'src', 'modules', '04_i18n_hooks_and_skins.js'), 'utf8');
+  check('T64 04_i18n_hooks_and_skins.js 包含 mgga-pane-done-shimmer-style、mggaPaneDoneSweep 与 mgga-pane-done-bar',
+    mod04Src.includes('mgga-pane-done-shimmer-style') &&
+    mod04Src.includes('@keyframes mggaPaneDoneSweep') &&
+    mod04Src.includes('.mgga-pane-done-bar') &&
+    mod04Src.includes('rgba(147, 197, 253, 0.85)') &&
+    mod04Src.includes('2300'));
+  check('T64 04_i18n_hooks_and_skins.js 与 live_patch.js 已彻底移除旧版翠绿矩形内边框 16, 185, 129, 0.75',
+    !mod04Src.includes('16, 185, 129, 0.75') &&
+    !src.includes('16, 185, 129, 0.75'));
+  reload(INITIAL_STATE, 'theme-light');
+  A.open();
+  const p64 = panelEl();
+  const swGrid64 = p64.querySelectorAll('.mgga-ap-grid .mgga-ap-sw');
+  const swIds64 = Array.from(swGrid64).map((el) => el.getAttribute('data-id'));
+  const swNames64 = Array.from(swGrid64).map((el) => (el.querySelector('span') || {}).textContent || '');
+  eq('T64 内置预设网格恰好 5 张紧凑卡片', swGrid64.length, 5);
+  eq('T64 内置预设卡片顺序为 none / aurora / dusk / mint / noir（不含冗余 plain）', swIds64.join(','), 'none,aurora,dusk,mint,noir');
+  eq('T64 内置预设标签为 纯色无图 / 极光 / 暮色 / 陶土 / 深空', swNames64.join(','), '纯色无图,极光,暮色,陶土,深空');
+  const css64 = cssRules();
+  check('T64 .mgga-ap-grid 使用单行 5 列紧凑排布与 48px 高度',
+    css64.includes('grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important;') &&
+    css64.includes('height: 48px !important; aspect-ratio: auto !important;'));
+  A.set({ enabled: true, wp: { kind: 'preset', id: 'aurora', blur: 0, scale: 1 } });
+  const wpImg64 = document.querySelector('#mgga-wallpaper-layer .mgga-wp-img');
+  eq('T64 blur=0 时 .mgga-wp-img inset=0px 且 transform=none',
+    wpImg64.style.getPropertyValue('inset') + '|' + wpImg64.style.transform, '0px|none');
+  A.set({ wp: { blur: 1, scale: 1 } });
+  eq('T64 blur=1px 时 .mgga-wp-img 仅外扩 -2px 且无 scale(1.06) 跳变',
+    wpImg64.style.getPropertyValue('inset') + '|' + wpImg64.style.transform, '-2px|none');
+  A.set({ wp: { blur: 12, scale: 1 } });
+  eq('T64 blur=12px 时 .mgga-wp-img 按比例外扩 -24px 防止边缘透白',
+    wpImg64.style.getPropertyValue('inset') + '|' + wpImg64.style.transform, '-24px|none');
+  A.set({ wp: { blur: 24, scale: 1 } });
+  eq('T64 blur=24px 时 .mgga-wp-img 外扩封顶 -48px',
+    wpImg64.style.getPropertyValue('inset') + '|' + wpImg64.style.transform, '-48px|none');
+
+  line('断言汇总（T7 / T9–T64，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
   if (FAIL) console.log('失败项：\n  - ' + FAILS.join('\n  - '));
   if (GUARDS.length) {

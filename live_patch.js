@@ -9160,17 +9160,11 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
                 var isRunning = detectPaneRunning(paneEl);
                 var prevRunning = node._wasRunning !== undefined ? node._wasRunning : (node.dataset.wasRunning === 'true' ? true : (node.dataset.wasRunning === 'false' ? false : undefined));
 
-                // 跨分屏任务完成提醒：当分屏从 Running(true) 变为 Idle(false) 时触发轻音 + 内边框翠绿呼吸 + 后台系统通知
+                // 跨分屏任务完成提醒：当分屏从 Running(true) 变为 Idle(false) 时触发轻音 + 顶部 2px 冰蓝极光微光条 + 后台系统通知
                 if (prevRunning === true && isRunning === false) {
                     playDoneChime();
                     if (paneEl) {
-                        paneEl.style.transition = 'box-shadow 0.35s ease';
-                        paneEl.style.boxShadow = 'inset 0 0 0 1.5px rgba(16, 185, 129, 0.75)';
-                        setTimeout(function () {
-                            if (paneEl && paneEl.style.boxShadow.indexOf('16, 185, 129') !== -1) {
-                                paneEl.style.boxShadow = '';
-                            }
-                        }, 3500);
+                        triggerPaneDoneShimmer(paneEl);
                         if (typeof W.__MGGA_AUDIT_PANE_TURN === 'function') {
                             setTimeout(function () { W.__MGGA_AUDIT_PANE_TURN(paneEl); }, 250);
                         }
@@ -9313,6 +9307,82 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         W.__MGGA_PULSE_OBSERVER.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cascade-id'] });
     } catch (e) {}
 
+    function ensurePaneDoneShimmerStyle() {
+        try {
+            if (!document.getElementById('mgga-pane-done-shimmer-style')) {
+                var st = document.createElement('style');
+                st.id = 'mgga-pane-done-shimmer-style';
+                st.textContent = [
+                    '@keyframes mggaPaneDoneSweep {',
+                    '  0% { opacity: 0; transform: scaleX(0.35); }',
+                    '  18% { opacity: 1; transform: scaleX(1); }',
+                    '  68% { opacity: 0.92; transform: scaleX(1); }',
+                    '  100% { opacity: 0; transform: scaleX(0.72); }',
+                    '}',
+                    '.mgga-pane-done-bar {',
+                    '  position: absolute;',
+                    '  top: 0;',
+                    '  left: 12%;',
+                    '  right: 12%;',
+                    '  height: 2px;',
+                    '  border-radius: 999px;',
+                    '  pointer-events: none;',
+                    '  z-index: 40;',
+                    '  background: linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.85) 28%, rgba(240, 246, 255, 0.98) 50%, rgba(165, 180, 252, 0.85) 72%, transparent 100%);',
+                    '  box-shadow: 0 1px 10px rgba(147, 197, 253, 0.45), 0 0 4px rgba(240, 246, 255, 0.55);',
+                    '  transform-origin: center top;',
+                    '  animation: mggaPaneDoneSweep 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;',
+                    '}'
+                ].join('\n');
+                (document.head || document.documentElement).appendChild(st);
+            }
+        } catch (e) {}
+    }
+
+    function cleanupLegacyPaneDoneBox() {
+        try {
+            var panes = document.querySelectorAll('.group\\/pane');
+            for (var i = 0; i < panes.length; i++) {
+                var p = panes[i];
+                if (p.style && p.style.transition && p.style.transition.indexOf('box-shadow') !== -1) {
+                    p.style.transition = '';
+                }
+                if (p.style && p.style.boxShadow && p.style.boxShadow.indexOf('185, 129') !== -1) {
+                    p.style.boxShadow = '';
+                }
+            }
+        } catch (e) {}
+    }
+
+    function triggerPaneDoneShimmer(paneEl) {
+        if (!paneEl) return;
+        ensurePaneDoneShimmerStyle();
+        try {
+            if (paneEl.style.transition && paneEl.style.transition.indexOf('box-shadow') !== -1) {
+                paneEl.style.transition = '';
+            }
+            if (paneEl.style.boxShadow && paneEl.style.boxShadow.indexOf('185, 129') !== -1) {
+                paneEl.style.boxShadow = '';
+            }
+            var oldBars = paneEl.querySelectorAll(':scope > .mgga-pane-done-bar');
+            for (var i = 0; i < oldBars.length; i++) {
+                if (oldBars[i].parentNode) oldBars[i].parentNode.removeChild(oldBars[i]);
+            }
+            if (W.getComputedStyle && W.getComputedStyle(paneEl).position === 'static') {
+                paneEl.style.position = 'relative';
+            }
+            var bar = document.createElement('div');
+            bar.className = 'mgga-pane-done-bar';
+            bar.setAttribute('aria-hidden', 'true');
+            paneEl.appendChild(bar);
+            setTimeout(function () {
+                if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+            }, 2300);
+        } catch (e) {}
+    }
+
+    ensurePaneDoneShimmerStyle();
+    cleanupLegacyPaneDoneBox();
     attachBars();
 
     // =========================================================================
@@ -11905,7 +11975,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
     'use strict';
     var W = window;
 
-    var VERSION = '20261213b';
+    var VERSION = '20261213c';
     var INSTANCE_ID = VERSION + '-' + Math.random().toString(36).slice(2, 10);
     var LS_KEY = 'mgga.appearance.v1';
     var STYLE_ID = 'mgga-appearance-style';
@@ -11943,7 +12013,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         { id: 'aurora', name: '极光', css: 'radial-gradient(1200px 800px at 12% 18%, #bfeee6 0%, rgba(191,238,230,0) 62%),radial-gradient(1000px 760px at 88% 12%, #cdd6f7 0%, rgba(205,214,247,0) 58%),radial-gradient(900px 900px at 46% 104%, #f6d2e4 0%, rgba(246,210,228,0) 62%),linear-gradient(158deg,#fbfcfe 0%,#eef2f8 100%)' },
         { id: 'mesh', name: '网格渐变', css: 'radial-gradient(760px 760px at 8% 88%, #ffe0d1 0%, rgba(255,224,209,0) 60%),radial-gradient(820px 820px at 92% 8%, #d9ecff 0%, rgba(217,236,255,0) 60%),radial-gradient(700px 700px at 70% 92%, #e6e2ff 0%, rgba(230,226,255,0) 62%),linear-gradient(150deg,#ffffff,#f4f6fa)' },
         { id: 'dusk', name: '暮色', css: 'radial-gradient(900px 620px at 78% 8%, #ffd0b8 0%, rgba(255,208,184,0) 58%),radial-gradient(900px 700px at 10% 92%, #c9b8ff 0%, rgba(201,184,255,0) 60%),linear-gradient(155deg,#fdf7f3,#eee9f7)' },
-        { id: 'mint', name: '薄荷', css: 'radial-gradient(800px 620px at 15% 10%, #cdf2e2 0%, rgba(205,242,226,0) 60%),radial-gradient(760px 680px at 88% 88%, #d8f2ff 0%, rgba(216,242,255,0) 62%),linear-gradient(160deg,#fbfefd,#eef7f5)' },
+        { id: 'mint', name: '陶土', css: 'radial-gradient(ellipse 75% 65% at 22% 20%, rgba(198,132,102,0.52), transparent 72%), radial-gradient(ellipse 70% 65% at 80% 78%, rgba(164,104,80,0.44), transparent 70%), linear-gradient(160deg, #f3e8df 0%, #e4cfc0 52%, #d2b4a0 100%)' },
         { id: 'noir', name: '深空', css: 'radial-gradient(800px 600px at 18% 12%, #1b2a44 0%, rgba(27,42,68,0) 62%),radial-gradient(760px 700px at 86% 86%, #2a1f3d 0%, rgba(42,31,61,0) 60%),linear-gradient(158deg,#0d0f13,#151922)' },
         { id: 'plain', name: '纯色', css: 'linear-gradient(0deg,#f6f7f9,#f6f7f9)' }
     ];
@@ -13103,7 +13173,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         noir: 0.09,
         dusk: 0.85,
         aurora: 0.90,
-        mint: 0.92,
+        mint: 0.72,
         mesh: 0.93,
         plain: 0.95
     };
@@ -13332,9 +13402,12 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         if (br !== 100) filters.push('brightness(' + (br / 100).toFixed(2) + ')');
         if (ct !== 100) filters.push('contrast(' + (ct / 100).toFixed(2) + ')');
         inner.style.filter = filters.length ? filters.join(' ') : 'none';
+        var pad = b > 0 ? Math.min(48, Math.ceil(b * 2)) : 0;
+        var insetVal = pad > 0 ? ('-' + pad + 'px') : '0px';
+        inner.style.setProperty('--mgga-wp-inset', insetVal);
+        inner.style.setProperty('inset', insetVal, 'important');
         var us = Math.max(1, Math.min(1.8, Number(wp.scale) || 1));
-        var total = us * (b > 0 ? 1.06 : 1);
-        inner.style.transform = total === 1 ? 'none' : 'scale(' + total.toFixed(3) + ')';
+        inner.style.transform = us === 1 ? 'none' : 'scale(' + us.toFixed(3) + ')';
         inner.style.willChange = filters.length ? 'filter' : 'auto';
 
         var va = veilPlan();
@@ -14304,10 +14377,10 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '}',
             P + ' .mgga-ap-chip-sw { width: 24px !important; height: 24px !important; border-radius: 7px !important; flex: 0 0 24px !important; }',
             P + ' .mgga-ap-chip-nm { font-size: 12px !important; font-weight: 500 !important; color: var(--ap-fg) !important; }',
-            /* 壁纸：3×3 整齐缩略图，浅卡深字 + 深卡白字 */
-            P + ' .mgga-ap-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }',
+            /* 壁纸：单行 5 列紧凑缩略图（纯色无图 / 极光 / 暮色 / 陶土 / 深空），把空间让给本地多图画廊 */
+            P + ' .mgga-ap-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }',
             P + ' .mgga-ap-sw {',
-            '  height: auto !important; aspect-ratio: 4 / 3 !important; border-radius: 10px !important;',
+            '  height: 48px !important; aspect-ratio: auto !important; border-radius: 9px !important;',
             '  border: 1px solid var(--ap-line) !important; overflow: hidden !important;',
             '}',
             P + ' .mgga-ap-sw:hover { transform: translateY(-1px) !important; box-shadow: 0 8px 18px -10px rgba(16,24,40,.55) !important; }',
@@ -14315,28 +14388,28 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '  box-shadow: 0 0 0 2px var(--mgga-accent, #2563eb) !important;',
             '}',
             P + ' .mgga-ap-sw[data-on="1"]::before {',
-            '  content: "✓" !important; position: absolute !important; top: 4px !important; right: 4px !important; z-index: 2 !important;',
-            '  width: 15px !important; height: 15px !important; border-radius: 50% !important;',
+            '  content: "✓" !important; position: absolute !important; top: 3px !important; right: 3px !important; z-index: 2 !important;',
+            '  width: 14px !important; height: 14px !important; border-radius: 50% !important;',
             '  display: flex !important; align-items: center !important; justify-content: center !important;',
             '  background: var(--mgga-accent, #2563eb) !important; color: #fff !important; font-size: 9px !important;',
             '  box-shadow: 0 1px 3px rgba(16,24,40,.35) !important;',
             '}',
             P + ' .mgga-ap-sw:not([data-tone="dark"])::after {',
             '  content: "" !important; position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
-            '  height: 22px !important; border-radius: 0 0 9px 9px !important;',
+            '  height: 20px !important; border-radius: 0 0 8px 8px !important;',
             '  background: linear-gradient(to top, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.74) 65%, rgba(255,255,255,0) 100%) !important;',
             '}',
             P + ' .mgga-ap-sw:not([data-tone="dark"]) span {',
-            '  font-size: 10.5px !important; font-weight: 600 !important; bottom: 3px !important; letter-spacing: .2px !important;',
+            '  font-size: 11px !important; font-weight: 600 !important; bottom: 3px !important; left: 3px !important; right: 3px !important; text-align: center !important; letter-spacing: 0 !important;',
             '  color: #1d1d1f !important; text-shadow: 0 1px 0 rgba(255,255,255,0.85) !important;',
             '}',
             P + ' .mgga-ap-sw[data-tone="dark"]::after {',
             '  content: "" !important; position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
-            '  height: 22px !important; border-radius: 0 0 9px 9px !important;',
+            '  height: 20px !important; border-radius: 0 0 8px 8px !important;',
             '  background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.36) 65%, rgba(0,0,0,0) 100%) !important;',
             '}',
             P + ' .mgga-ap-sw[data-tone="dark"] span {',
-            '  font-size: 10.5px !important; font-weight: 600 !important; bottom: 3px !important; letter-spacing: .2px !important;',
+            '  font-size: 11px !important; font-weight: 600 !important; bottom: 3px !important; left: 3px !important; right: 3px !important; text-align: center !important; letter-spacing: 0 !important;',
             '  color: #ffffff !important; text-shadow: 0 1px 2px rgba(0,0,0,0.75) !important;',
             '}',
             P + ' .mgga-ap-sw-myimg[data-empty="1"], ' + P + ' .mgga-ap-gallery[data-empty="1"] { display: none !important; }',
@@ -14522,7 +14595,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '}',
             '#' + LAYER_ID + ' .mgga-wp-img {',
             '  position: absolute !important;',
-            '  inset: 0 !important;',
+            '  inset: var(--mgga-wp-inset, 0px) !important;',
             '  background-position: center center !important;',
             '  transform-origin: center center !important;',
             '}',
@@ -15558,9 +15631,9 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '#' + PANEL_ID + ' .mgga-ap-chip[data-on="1"] { box-shadow: 0 0 0 2px var(--mgga-accent, #2563eb) !important; }',
             '#' + PANEL_ID + ' .mgga-ap-chip-sw { width: 24px !important; height: 16px !important; border-radius: 4px !important; display: block !important; box-shadow: inset 0 0 0 1px rgba(0,0,0,.10) !important; }',
             '#' + PANEL_ID + ' .mgga-ap-chip-nm { font-size: 11px !important; white-space: nowrap !important; }',
-            '#' + PANEL_ID + ' .mgga-ap-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 7px !important; }',
+            '#' + PANEL_ID + ' .mgga-ap-grid { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }',
             '#' + PANEL_ID + ' .mgga-ap-sw {',
-            '  position: relative !important; height: 42px !important; border-radius: 9px !important; cursor: pointer !important;',
+            '  position: relative !important; height: 48px !important; border-radius: 9px !important; cursor: pointer !important;',
             '  border: 1px solid var(--mgga-dock-border, rgba(17,24,39,0.10)) !important;',
             '  background-size: cover !important; background-position: center !important;',
             '  transition: transform .16s cubic-bezier(.2,.9,.25,1), box-shadow .16s ease !important;',
@@ -15952,7 +16025,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
         grid.appendChild(noneSw);
 
         PRESETS.forEach(function (pr) {
-            if (pr.id === 'mesh') return;
+            if (pr.id === 'mesh' || pr.id === 'plain') return;
             var sw = el('div', 'mgga-ap-sw');
             sw.setAttribute('style', swatchStyle(pr));
             sw.setAttribute('data-id', pr.id);

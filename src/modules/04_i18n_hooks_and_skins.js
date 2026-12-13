@@ -933,17 +933,11 @@
                 var isRunning = detectPaneRunning(paneEl);
                 var prevRunning = node._wasRunning !== undefined ? node._wasRunning : (node.dataset.wasRunning === 'true' ? true : (node.dataset.wasRunning === 'false' ? false : undefined));
 
-                // 跨分屏任务完成提醒：当分屏从 Running(true) 变为 Idle(false) 时触发轻音 + 内边框翠绿呼吸 + 后台系统通知
+                // 跨分屏任务完成提醒：当分屏从 Running(true) 变为 Idle(false) 时触发轻音 + 顶部 2px 冰蓝极光微光条 + 后台系统通知
                 if (prevRunning === true && isRunning === false) {
                     playDoneChime();
                     if (paneEl) {
-                        paneEl.style.transition = 'box-shadow 0.35s ease';
-                        paneEl.style.boxShadow = 'inset 0 0 0 1.5px rgba(16, 185, 129, 0.75)';
-                        setTimeout(function () {
-                            if (paneEl && paneEl.style.boxShadow.indexOf('16, 185, 129') !== -1) {
-                                paneEl.style.boxShadow = '';
-                            }
-                        }, 3500);
+                        triggerPaneDoneShimmer(paneEl);
                         if (typeof W.__MGGA_AUDIT_PANE_TURN === 'function') {
                             setTimeout(function () { W.__MGGA_AUDIT_PANE_TURN(paneEl); }, 250);
                         }
@@ -1086,6 +1080,82 @@
         W.__MGGA_PULSE_OBSERVER.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cascade-id'] });
     } catch (e) {}
 
+    function ensurePaneDoneShimmerStyle() {
+        try {
+            if (!document.getElementById('mgga-pane-done-shimmer-style')) {
+                var st = document.createElement('style');
+                st.id = 'mgga-pane-done-shimmer-style';
+                st.textContent = [
+                    '@keyframes mggaPaneDoneSweep {',
+                    '  0% { opacity: 0; transform: scaleX(0.35); }',
+                    '  18% { opacity: 1; transform: scaleX(1); }',
+                    '  68% { opacity: 0.92; transform: scaleX(1); }',
+                    '  100% { opacity: 0; transform: scaleX(0.72); }',
+                    '}',
+                    '.mgga-pane-done-bar {',
+                    '  position: absolute;',
+                    '  top: 0;',
+                    '  left: 12%;',
+                    '  right: 12%;',
+                    '  height: 2px;',
+                    '  border-radius: 999px;',
+                    '  pointer-events: none;',
+                    '  z-index: 40;',
+                    '  background: linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.85) 28%, rgba(240, 246, 255, 0.98) 50%, rgba(165, 180, 252, 0.85) 72%, transparent 100%);',
+                    '  box-shadow: 0 1px 10px rgba(147, 197, 253, 0.45), 0 0 4px rgba(240, 246, 255, 0.55);',
+                    '  transform-origin: center top;',
+                    '  animation: mggaPaneDoneSweep 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;',
+                    '}'
+                ].join('\n');
+                (document.head || document.documentElement).appendChild(st);
+            }
+        } catch (e) {}
+    }
+
+    function cleanupLegacyPaneDoneBox() {
+        try {
+            var panes = document.querySelectorAll('.group\\/pane');
+            for (var i = 0; i < panes.length; i++) {
+                var p = panes[i];
+                if (p.style && p.style.transition && p.style.transition.indexOf('box-shadow') !== -1) {
+                    p.style.transition = '';
+                }
+                if (p.style && p.style.boxShadow && p.style.boxShadow.indexOf('185, 129') !== -1) {
+                    p.style.boxShadow = '';
+                }
+            }
+        } catch (e) {}
+    }
+
+    function triggerPaneDoneShimmer(paneEl) {
+        if (!paneEl) return;
+        ensurePaneDoneShimmerStyle();
+        try {
+            if (paneEl.style.transition && paneEl.style.transition.indexOf('box-shadow') !== -1) {
+                paneEl.style.transition = '';
+            }
+            if (paneEl.style.boxShadow && paneEl.style.boxShadow.indexOf('185, 129') !== -1) {
+                paneEl.style.boxShadow = '';
+            }
+            var oldBars = paneEl.querySelectorAll(':scope > .mgga-pane-done-bar');
+            for (var i = 0; i < oldBars.length; i++) {
+                if (oldBars[i].parentNode) oldBars[i].parentNode.removeChild(oldBars[i]);
+            }
+            if (W.getComputedStyle && W.getComputedStyle(paneEl).position === 'static') {
+                paneEl.style.position = 'relative';
+            }
+            var bar = document.createElement('div');
+            bar.className = 'mgga-pane-done-bar';
+            bar.setAttribute('aria-hidden', 'true');
+            paneEl.appendChild(bar);
+            setTimeout(function () {
+                if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+            }, 2300);
+        } catch (e) {}
+    }
+
+    ensurePaneDoneShimmerStyle();
+    cleanupLegacyPaneDoneBox();
     attachBars();
 
     // =========================================================================
