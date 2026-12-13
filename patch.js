@@ -88,15 +88,24 @@ function stopClient() {
   if (process.env.MGGA_RES_DIR) return true; // 演练目录不碰真实客户端
   if (!core.clientRunning()) return true;
   log('关闭正在运行的反重力…');
+  // 只按主进程 PID 结束（含其子进程树）。绝不能用 taskkill /IM Antigravity.exe：
+  // 同名进程还包括 SDK sidecar（--import=…），误杀会打断其他窗口/会话的 agent。
+  const kill = (force) => {
+    for (const pid of core.listMainAppPids()) {
+      try {
+        execFileSync('taskkill', ['/PID', String(pid), ...(force ? ['/F'] : []), '/T'], { stdio: 'ignore' });
+      } catch {}
+    }
+  };
   // 优雅退出优先：/F 强杀会打断 Chromium leveldb 落盘，
   // 后果是 localStorage 整块丢失——登录态、外观配置、方案选择全没（表现为反复要求重新登录）。
-  try { execFileSync('taskkill', ['/IM', 'Antigravity.exe', '/T'], { stdio: 'ignore' }); } catch {}
+  kill(false);
   for (let i = 0; i < 20; i++) {
     if (!core.clientRunning()) return true;
     sleepSync(400);
   }
   log('优雅退出超时，改为强制结束');
-  try { execFileSync('taskkill', ['/IM', 'Antigravity.exe', '/F', '/T'], { stdio: 'ignore' }); } catch {}
+  kill(true);
   for (let i = 0; i < 20; i++) {
     if (!core.clientRunning()) return true;
     sleepSync(400);
@@ -146,7 +155,7 @@ function readDevToolsPort() {
 // 2.34.0 官方客户端不再带 --remote-debugging-port 启动，DevToolsActivePort 根本不会生成。
 // 旧判定把「就绪」绑死在 CDP 上，于是主进程/LS/UI 全部正常也永远等不到信号，
 // 90 秒后自己把好包回滚（2026-11-22 实测：15:48 三次启动日志全部正常却判失败）。
-// 官方每次启动都会往 main.log 写 "Local: https://127.0.0.1:<port>/"，这是跨版本稳定契约。
+// 官方每次启动都会往 main.log 写 "Local: http(s)://127.0.0.1:<port>/"，这是跨版本稳定契约。
 function logSize() {
   try { return fs.statSync(MAIN_LOG).size; } catch { return 0; }
 }
@@ -154,27 +163,33 @@ function logSize() {
 function parseUiPortFromLog(fromOffset) {
   try {
     const size = fs.statSync(MAIN_LOG).size;
-    if (!size || size <= fromOffset) return 0;
+    if (!size || size <= fromOffset) return null;
     const len = Math.min(size - fromOffset, 262144);
     const buf = Buffer.alloc(len);
     const fd = fs.openSync(MAIN_LOG, 'r');
     try { fs.readSync(fd, buf, 0, len, size - len); } finally { fs.closeSync(fd); }
-    const hits = [...buf.toString('utf8').matchAll(/Local:\s+https:\/\/127\.0\.0\.1:(\d+)\//g)];
-    if (!hits.length) return 0;
-    const port = Number(hits[hits.length - 1][1]);
-    return Number.isFinite(port) ? port : 0;
+    const hits = [...buf.toString('utf8').matchAll(/Local:\s+(https?):\/\/127\.0\.0\.1:(\d+)\//g)];
+    if (!hits.length) return null;
+    const last = hits[hits.length - 1];
+    const port = Number(last[2]);
+    const protocol = `${last[1]}:`;
+    return Number.isFinite(port) && port > 0 ? { port, protocol } : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 
-// UI 走 https 自签名证书，必须忽略证书错误；能拿到任何响应即视为前端服务已起
-function probeUi(port) {
+// 2.40.0+ UI 走 http，2.34-2.38 走 https 自签名证书；能拿到任何响应即视为前端服务已起
+function probeUiOnce(port, protocol) {
   return new Promise((resolve) => {
-    const req = https.request({
+    const isHttps = protocol === 'https:';
+    const client = isHttps ? https : http;
+    const opts = {
       host: '127.0.0.1', port, path: '/', method: 'GET',
-      rejectUnauthorized: false, timeout: 2500,
-    }, (res) => {
+      timeout: 2500,
+      ...(isHttps ? { rejectUnauthorized: false } : {}),
+    };
+    const req = client.request(opts, (res) => {
       res.resume();
       resolve(true);
     });
@@ -182,6 +197,13 @@ function probeUi(port) {
     req.on('timeout', () => { req.destroy(); resolve(false); });
     req.end();
   });
+}
+
+async function probeUi(port, protocol) {
+  if (protocol === 'http:' || protocol === 'https:') {
+    return probeUiOnce(port, protocol);
+  }
+  return (await probeUiOnce(port, 'http:')) || (await probeUiOnce(port, 'https:'));
 }
 
 function httpGetJson(url, timeout = 2000) {
@@ -201,7 +223,7 @@ function httpGetJson(url, timeout = 2000) {
 
 // 就绪判定（双通道）：
 //   通道 1 CDP：DevToolsActivePort 存在且 /json/list 有 page（2.33 及更早）
-//   通道 2 main.log：解析 "Local: https://127.0.0.1:<port>/"，再 HTTP 探测（2.34.0+ 主路径）
+//   通道 2 main.log：解析 "Local: http(s)://127.0.0.1:<port>/"，再 HTTP(S) 探测（2.34.0+ 主路径）
 async function waitFrontendPort(timeoutMs, logOffset = 0) {
   const deadline = Date.now() + timeoutMs;
   let probedPort = 0;
@@ -213,9 +235,9 @@ async function waitFrontendPort(timeoutMs, logOffset = 0) {
       try {
         const list = await httpGetJson(`http://127.0.0.1:${cdpPort}/json/list`, 2000);
         const page = (Array.isArray(list) ? list : []).find((t) => t.type === 'page');
-        const m = page && String(page.url || '').match(/^https:\/\/127\.0\.0\.1:(\d+)\//);
-        if (m && Number(m[1]) > 0) {
-          const port = Number(m[1]);
+        const m = page && String(page.url || '').match(/^(https?):\/\/127\.0\.0\.1:(\d+)\//);
+        if (m && Number(m[2]) > 0) {
+          const port = Number(m[2]);
           if (isBlockedPort(port)) {
             log(`前端端口 ${port} 在 Chromium 保留列表内，加载会被拒（ERR_UNSAFE_PORT），判定启动失败`);
             return 0;
@@ -225,8 +247,9 @@ async function waitFrontendPort(timeoutMs, logOffset = 0) {
       } catch {}
     }
 
-    const logPort = parseUiPortFromLog(logOffset);
-    if (logPort > 0) {
+    const logTarget = parseUiPortFromLog(logOffset);
+    if (logTarget && logTarget.port > 0) {
+      const { port: logPort, protocol: logProtocol } = logTarget;
       if (isBlockedPort(logPort)) {
         log(`前端端口 ${logPort} 在 Chromium 保留列表内，加载会被拒（ERR_UNSAFE_PORT），判定启动失败`);
         return 0;
@@ -236,7 +259,7 @@ async function waitFrontendPort(timeoutMs, logOffset = 0) {
       if (logPort !== probedPort || now - lastProbeAt > 1500) {
         probedPort = logPort;
         lastProbeAt = now;
-        if (await probeUi(logPort)) return logPort;
+        if (await probeUi(logPort, logProtocol)) return logPort;
       }
     }
 

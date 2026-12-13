@@ -7,7 +7,8 @@ const path = require('path');
     const port = parseInt(fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/)[0].trim(), 10);
     const res = await fetch(`http://127.0.0.1:${port}/json`);
     const pages = await res.json();
-    const page = pages.find(p => p.type === 'page' && p.url && (p.url.includes('127.0.0.1') || p.url.includes('antigravity')));
+    const page = pages.find(p => p.type === 'page' && p.url && (/^https?:\/\/127\.0\.0\.1:\d+\//.test(p.url) || p.url.includes('antigravity')));
+    if (!page) throw new Error('No Antigravity page target found in CDP /json');
 
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     const contexts = [];
@@ -42,7 +43,7 @@ const path = require('path');
     ws.onopen = () => {
       ws.send(JSON.stringify({ id: 1, method: 'Runtime.enable' }));
       setTimeout(() => {
-        const isolated = contexts.filter(c => c.name === 'Electron Isolated Context' && c.origin.includes('127.0.0.1'));
+        const isolated = contexts.filter(c => c.name === 'Electron Isolated Context' && /^https?:\/\/127\.0\.0\.1:\d+/.test(c.origin || ''));
         isolated.forEach((c, idx) => {
           ws.send(JSON.stringify({
             id: 100 + idx,
@@ -58,7 +59,7 @@ const path = require('path');
             }
           }));
         });
-        const main = contexts.find(c => c.name === '' && c.origin.includes('127.0.0.1'));
+        const main = contexts.find(c => c.name === '' && /^https?:\/\/127\.0\.0\.1:\d+/.test(c.origin || ''));
         const targetCtxIds = [main ? main.id : 1];
         targetCtxIds.forEach((cid, idx) => {
           ws.send(JSON.stringify({

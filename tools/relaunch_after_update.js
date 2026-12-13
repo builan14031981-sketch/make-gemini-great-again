@@ -35,16 +35,19 @@ const LNK = path.join(os.homedir(), 'Desktop', 'Antigravity.lnk');
 const line = (s) => console.log(s || '');
 
 function killClient() {
+  // 只按主进程 PID 结束（含子进程树）。/IM Antigravity.exe 会误杀 SDK sidecar（--import=…）。
+  const pids = core.listMainAppPids();
+  if (!pids.length) return 'graceful';
   // 必须优雅退出优先：/F 强杀会打断 Chromium 的 leveldb 落盘，
   // 后果是 localStorage 整块丢失 —— 登录态、外观配置、方案选择全没。
   // 先发 WM_CLOSE（taskkill 不带 /F），等它自己退；等不到才强杀。
-  try {
-    execSync('taskkill /IM Antigravity.exe /T', { stdio: 'ignore' });
-  } catch {}
+  for (const pid of pids) {
+    try { execSync(`taskkill /PID ${pid} /T`, { stdio: 'ignore' }); } catch {}
+  }
   if (waitGone(8000)) return 'graceful';
-  try {
-    execSync('taskkill /IM Antigravity.exe /F /T', { stdio: 'ignore' });
-  } catch {}
+  for (const pid of core.listMainAppPids()) {
+    try { execSync(`taskkill /PID ${pid} /F /T`, { stdio: 'ignore' }); } catch {}
+  }
   if (waitGone(8000)) return 'forced';
   return 'failed';
 }

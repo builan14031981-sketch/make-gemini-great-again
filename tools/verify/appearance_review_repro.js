@@ -2447,7 +2447,7 @@ try {
     /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on textarea,[\s\S]*html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \[contenteditable="true"\],[\s\S]*html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \.surface-composer-card \*[\s\S]*caret-color:\s*#ffffff\s*!important/.test(css59) &&
     /:root\[data-mgga-light-text="1"\] body\.mgga-appearance-on \[contenteditable="true"\]/.test(css59));
   check('T59 buildCss 包含 data-mgga-light-text="1" 输入框 .surface-composer-card:focus-within 柔和亮边与内光环规则',
-    /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \.surface-composer-card:focus-within[\s\S]*border-color:\s*rgba\(255,\s*255,\s*255,\s*0\.36\)\s*!important;[\s\S]*box-shadow:\s*0 0 0 1px rgba\(255,\s*255,\s*255,\s*0\.16\)\s*!important;/.test(css59));
+    /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on \.surface-composer-card:focus-within[\s\S]*border-color:\s*rgba\(255,\s*255,\s*255,\s*0\.36\)\s*!important;[\s\S]*box-shadow:[^;]*0 0 0 1px rgba\(255,\s*255,\s*255,\s*0\.16\)\s*!important;/.test(css59));
   check('T59 buildCss 包含 data-mgga-light-text="1" 选区 ::selection 蓝色半透高亮规则',
     /html\[data-mgga-light-text="1"\] body\.mgga-appearance-on ::selection[\s\S]*background-color:\s*rgba\(96,\s*165,\s*250,\s*0\.38\)\s*!important;/.test(css59));
   check('T59 buildCss 包含 data-mgga-light-text="0" 深色光标 caret-color: #1D1C1C 与浅色态 .surface-composer-card:focus-within 规则',
@@ -2505,7 +2505,28 @@ try {
     css61.includes('color: #18181B !important;') &&
     css61.includes('html[data-mgga-light-text="1"] body.mgga-appearance-on [role="dialog"] [class*="bg-primary"]:not([class*="bg-primary/"])'));
 
-  line('断言汇总（T7 / T9–T61，stub 已真实反映 DOM 行为与跨模级联）');
+  // ---- T62 · A-26：消除 2.40.0 输入框上方线性渐变白雾条（仅半透态生效，保留 0% 不透明态） ----
+  line('T62 A-26 2.40.0 输入框上方 var(--background) 线性渐变白雾条清理（仅半透态）');
+  const css62 = cssRules();
+  check('T62 buildCss 包含半透态 :not(.mgga-surface-opaque) 下的输入框上方 div.absolute.bottom-0.pointer-events-none 清零规则',
+    css62.includes('html body.mgga-appearance-on:not(.mgga-surface-opaque) div.absolute.bottom-0.pointer-events-none:not(.top-0):not(.agy-row-shortcut-badge)[style*="linear-gradient"]') &&
+    css62.includes('html body.mgga-appearance-on:not(.mgga-surface-opaque) div.pointer-events-none[style*="linear-gradient(to top, var(--background)"]') &&
+    css62.includes('html body.mgga-appearance-on:not(.mgga-surface-opaque) div.pointer-events-none[style*="linear-gradient(to left, var(--background)"]') &&
+    css62.includes('background-image: none !important;'));
+  check('T62 buildCss 规则严格限定 :not(.mgga-surface-opaque)，不波及 0% 不透明态原生过渡',
+    !css62.includes('body.mgga-appearance-on.mgga-surface-opaque div.absolute.bottom-0.pointer-events-none'));
+
+  // ---- T63 · A-27：消除 2.40.0 .surface-composer-card 点击聚焦与跨分屏输入时的 GPU backdrop-filter 闪烁与抖动 ----
+  line('T63 A-27 2.40.0 .surface-composer-card 持久 GPU 合成层隔离 + 取消 transition + 保留 3 层 :focus-within box-shadow');
+  const css63 = cssRules();
+  check('T63 buildCss 在 #antigravity.agentSidePanelInputBox / .surface-composer 上禁用 transition',
+    /html body\.mgga-appearance-on #antigravity\\\.agentSidePanelInputBox,\s*html body\.mgga-appearance-on \.surface-composer\s*\{[^}]*transition:\s*none\s*!important;/.test(css63));
+  check('T63 buildCss 在 .surface-composer-card 上配置 transition: none / isolation: isolate / contain: layout style / transform: translateZ(0) / backface-visibility: hidden',
+    /html body\.mgga-appearance-on \.surface-composer-card\s*\{[^}]*transition:\s*none\s*!important;[^}]*isolation:\s*isolate\s*!important;[^}]*contain:\s*layout style\s*!important;[^}]*transform:\s*translateZ\(0\)\s*!important;[^}]*backface-visibility:\s*hidden\s*!important;/.test(css63));
+  check('T63 buildCss 在 data-mgga-light-text="1" .surface-composer-card:focus-within 保留基础 2 层阴影并叠加聚焦光环（3 层 box-shadow）',
+    css63.includes('box-shadow: inset 0 1px 0 var(--mgga-glass-hi, rgba(255,255,255,0.22)), 0 10px 28px -10px rgba(0,0,0,0.22), 0 0 0 1px rgba(255, 255, 255, 0.16) !important;'));
+
+  line('断言汇总（T7 / T9–T63，stub 已真实反映 DOM 行为与跨模级联）');
   console.log('通过 ' + PASS + ' / 失败 ' + FAIL + ' | FAIL 计数 = ' + FAIL);
   if (FAIL) console.log('失败项：\n  - ' + FAILS.join('\n  - '));
   if (GUARDS.length) {

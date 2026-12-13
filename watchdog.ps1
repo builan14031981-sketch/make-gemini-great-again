@@ -24,6 +24,9 @@ function Update-State($h) {
     $entry | ConvertTo-Json | Set-Content $StateFile
 }
 
+# 补丁自愈总开关（2.40.0 适配完成，已恢复自动重建）
+$PATCH_DISABLED = $false
+
 # 1. 毫秒级体检：与上次成功启动时的哈希比对（而非比对静态补丁包——版本升级后旧包是倒退）
 $needPatch = $false
 if (Test-Path $TargetAsar) {
@@ -48,7 +51,7 @@ if (Test-Path $TargetAsar) {
 }
 
 # 2. 需要时静默重建（patch.js 自带备份/校验/回滚；--no-launch 防其重建后自行拉起客户端、与第 3 步重复拉起）
-if ($needPatch -and (Test-Path $TargetAsar)) {
+if (-not $PATCH_DISABLED -and $needPatch -and (Test-Path $TargetAsar)) {
     & node (Join-Path $ProjectDir 'patch.js') --silent --no-launch 2>&1 | Out-Null
     # patch 成功（Exit 0）→ 校正 state 为 patch 后的 asar 哈希；失败（Exit 1/3）→ 不写，下次启动仍失配可重试
     if ($LASTEXITCODE -eq 0) {

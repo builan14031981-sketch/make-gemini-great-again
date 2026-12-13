@@ -11905,7 +11905,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
     'use strict';
     var W = window;
 
-    var VERSION = '20261207b';
+    var VERSION = '20261213b';
     var INSTANCE_ID = VERSION + '-' + Math.random().toString(36).slice(2, 10);
     var LS_KEY = 'mgga.appearance.v1';
     var STYLE_ID = 'mgga-appearance-style';
@@ -15200,6 +15200,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '  box-shadow: none !important;',
             '  border: none !important;',
             '  padding: 0 !important;',
+            '  transition: none !important;',
             '}',
             'html body.mgga-appearance-on .surface-composer-card {',
             '  background: var(--mgga-surface-input) !important;',
@@ -15209,6 +15210,20 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             '  box-shadow: inset 0 1px 0 var(--mgga-glass-hi, rgba(255,255,255,0.22)), 0 10px 28px -10px rgba(0,0,0,0.22) !important;',
             '  backdrop-filter: var(--mgga-control-blur, blur(14px) saturate(1.3)) !important;',
             '  -webkit-backdrop-filter: var(--mgga-control-blur, blur(14px) saturate(1.3)) !important;',
+            '  transition: none !important;',
+            '  isolation: isolate !important;',
+            '  contain: layout style !important;',
+            '  transform: translateZ(0) !important;',
+            '  backface-visibility: hidden !important;',
+            '}',
+            /* [A-26] 消除 2.40.0 输入框上方与窄标题栏的 var(--background) 线性渐变白雾条（仅半透态生效，保留 0% 不透明态原生过渡） */
+            'html body.mgga-appearance-on:not(.mgga-surface-opaque) div.absolute.bottom-0.pointer-events-none:not(.top-0):not(.agy-row-shortcut-badge)[style*="linear-gradient"],',
+            'html body.mgga-appearance-on:not(.mgga-surface-opaque) div.pointer-events-none[style*="linear-gradient(to top, var(--background)"],',
+            'html body.mgga-appearance-on:not(.mgga-surface-opaque) div.pointer-events-none[style*="linear-gradient(to left, var(--background)"],',
+            'html body.mgga-appearance-on:not(.mgga-surface-opaque) div.pointer-events-none.bottom-0.bg-gradient-to-t[class*="from-background"] {',
+            '  background: transparent !important;',
+            '  background-color: transparent !important;',
+            '  background-image: none !important;',
             '}',
             /* [A-6 & A-22] 抑制 2.38.0 body[data-agy-theme] 模型选择按钮蓝色双括号焦点环（覆盖 outline + box-shadow + tw-ring） */
             'html body.mgga-appearance-on [data-testid="model-selector-trigger"]:focus:not(:focus-visible),',
@@ -15380,7 +15395,7 @@ _win.__MGGA_LIVE_PREFIX = function(norm) {
             'html[data-mgga-light-text="1"] body.mgga-appearance-on .surface-composer-card:focus-within,',
             'html[data-mgga-dark="1"]:not([data-mgga-light-text="0"]) body.mgga-appearance-on .surface-composer-card:focus-within {',
             '  border-color: rgba(255, 255, 255, 0.36) !important;',
-            '  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) !important;',
+            '  box-shadow: inset 0 1px 0 var(--mgga-glass-hi, rgba(255,255,255,0.22)), 0 10px 28px -10px rgba(0,0,0,0.22), 0 0 0 1px rgba(255, 255, 255, 0.16) !important;',
             '}',
             'html[data-mgga-light-text="1"] body.mgga-appearance-on ::selection,',
             'html[data-mgga-light-text="1"] body.mgga-appearance-on .surface-composer-card ::selection,',

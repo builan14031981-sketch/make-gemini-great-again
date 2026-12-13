@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const asar = require('@electron/asar');
 
 // 允许用环境变量指向临时 resources 目录做演练，默认是真实安装目录
@@ -74,13 +74,28 @@ function backupPathFor(version) {
   return path.join(RES_DIR, `app.asar.official-${safeVersion(version)}.bak`);
 }
 
-function clientRunning() {
+// 客户端主进程之外，Antigravity.exe 还被用作两类子进程：
+//   --type=...   Electron 渲染/GPU/网络等子进程
+//   --import=... SDK sidecar（node 模式，独立父进程，常驻）
+// 旧实现用 imagename 匹配会把这些 sidecar 也当成「客户端正在运行」，
+// 导致补丁拒绝重建（client-running），或 taskkill /IM 误杀其他会话的 sidecar。
+const PS_LIST_MAIN = "Get-CimInstance Win32_Process -Filter \"Name='Antigravity.exe'\" | Where-Object { $_.CommandLine -notmatch '--type=|--import=' } | Select-Object -ExpandProperty ProcessId";
+
+function listMainAppPids() {
   try {
-    const out = execSync('tasklist /FI "imagename eq Antigravity.exe" /FO CSV /NH', { encoding: 'utf8' });
-    return /Antigravity\.exe/i.test(out);
+    const out = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', PS_LIST_MAIN], {
+      encoding: 'utf8',
+      timeout: 8000,
+      windowsHide: true,
+    });
+    return out.split(/\s+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
   } catch {
-    return false;
+    return [];
   }
+}
+
+function clientRunning() {
+  return listMainAppPids().length > 0;
 }
 
 function inspect() {
@@ -172,6 +187,7 @@ function unpackPattern() {
       const rel = path.relative(root, full).split(path.sep);
       if (rel.length > 2 && rel[0] === 'node_modules') roots.add(`**/${rel[1]}/**`);
       else if (rel.length > 1) roots.add(`**/${rel[0]}/**`);
+      else if (rel.length === 1) roots.add(rel[0]);
     }
   };
   walk(root);
@@ -629,4 +645,4 @@ if (require.main === module) {
     .catch((err) => { console.error('[MGGA Patch ERROR]:', err); process.exit(1); });
 }
 
-module.exports = { patchAsar, restoreOfficial, inspect, clientRunning, injectIpc, injectPreload, validateBuild, RES_DIR, TARGET_ASAR };
+module.exports = { patchAsar, restoreOfficial, inspect, clientRunning, listMainAppPids, injectIpc, injectPreload, validateBuild, RES_DIR, TARGET_ASAR };
